@@ -50,7 +50,7 @@ Hitline är ett Hitster-inspirerat musikspel (gissa året, bygg en tidslinje) so
 ## Kända begränsningar och idéer
 
 - `index.html` och `party.html` har dubblerad kod (temalistan `DECKS`, Spotify, ljud). Ett gemensamt `shared.js` vore bättre, men fråga först – `index.html` används live.
-- Designen "Vinyl" (mörk #15121F, Unbounded + Manrope, färg per årtionde) finns bara i `deck.html`. Ägaren har valt den riktningen även för appens UX.
+- Designen "Vinyl" (mörk #15121F, Unbounded + Manrope, färg per årtionde via `DECADE`) används i `deck.html` och `party.html`. `index.html` har fortfarande den gamla gula designen.
 - Partyläget är bara testat med låtsas-PeerJS, inte med riktiga telefoner. PeerJS gratis-broker (`0.peerjs.com`) används; på vissa mobilnät kan WebRTC strula utan TURN-server.
 - Utgivningsår i temana kommer från Claudes minne och kan innehålla enstaka fel. Melodifestivalen-teman använder tävlingsåret.
 
