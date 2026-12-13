@@ -1,0 +1,64 @@
+# Hitline – projektkontext för Claude Code
+
+Hitline är ett Hitster-inspirerat musikspel (gissa året, bygg en tidslinje) som körs helt i webbläsaren. Det publiceras gratis på GitHub Pages från repot `olssown/hitline`. Ägaren skriver på svenska; gränssnittet i spelet är på engelska.
+
+## Filer
+
+| Fil | Roll |
+| --- | --- |
+| `index.html` | "v5": hela spelet på en enhet (teman, regler, idétavla/kanban, Spotify-inloggning). Rör inte utan att be om lov – den används live. |
+| `party.html` | Partyläge (Kahoot-stil): datorn är värd och spelar musiken, mobiler går med via kod/QR. Innehåller bara Party + Spotify-fliken. |
+| `deck.html` | Deck creator i designen "Vinyl": CSV → tryckbara kort (PDF) eller digitala kort. Sparade deck blir teman i `party.html`. |
+| `README.md` | Publik beskrivning av repot. |
+| `tests/` | Playwright-rökttest för partyläget med en låtsas-PeerJS. |
+
+## Teknik och regler
+
+- **Inget byggsteg.** Varje sida är en fristående HTML-fil med inline CSS och vanilla JS i ett `{ … }`-block. Behåll det så om inte ägaren ber om något annat.
+- **Externa beroenden:** Google Fonts, Spotify Web Playback SDK (`sdk.scdn.co`), PeerJS `1.5.4` från unpkg (endast `party.html`), iTunes Search API och Deezer (JSONP) för 30-sekundersklipp. QR-koder ritas med inbäddad QRCode-lib (Kazuhiko Arase, MIT). PDF:en i `deck.html` byggs för hand (Helvetica-Bold/BoldOblique, WinAnsi, vektor-QR).
+- **Lagring:** allt ligger i `localStorage` på samma origin, så sidorna delar data:
+  - `sp_cid`, `sp_tok`, `sp_ids` – Spotify Client ID, token, cache av låt-ID:n
+  - `setup` – spelinställningar (tema, mål, regler, ljudläge)
+  - `decks` – spellistor importerade från Spotify
+  - `hl-creator`, `hl-decks` – deck creatorns arbetslista och sparade deck
+  - `party_pid`, `party_name`, `party_code` – mobilens identitet i partyläget
+- All data från användare, CSV-filer, Spotify och andra enheter är **text, aldrig markup**: använd `esc()` eller `textContent`.
+
+## Spotify
+
+- Inloggning med OAuth PKCE. `REDIRECT = location.origin + location.pathname`, så varje sida som loggar in behöver sin egen Redirect URI i Spotify-appen:
+  `https://olssown.github.io/hitline/` och `https://olssown.github.io/hitline/party.html`.
+- Appen är i **Development mode**: bara användare under User Management kan logga in, och ägaren behöver Premium.
+- Efter Spotifys ändringar i februari 2026 returneras inte längre `product` (Premium-flaggan) till sådana appar, och spellistors innehåll (`/playlists/{id}/items`, fält `items`/`item`) returneras bara för listor användaren äger eller samarbetar på.
+- Ljudlägen (`audioMode()`): `browser` = hela låtar via Web Playback SDK på datorn; `app` = Spotify Connect till användarens app; `preview` = 30-sekundersklipp från Apple, med Deezer som reserv. Mobiler i partyläget spelar inget ljud.
+
+## Partyläget (`party.html`)
+
+- Värden är auktoritativ: hela spelläget (`PH`) finns i värdens flik. Mobiler skickar bara handlingar.
+- PeerJS-id för rummet: `hitline-party-<kod i gemener>`. Koden är 4 bokstäver utan I och O. Join-länk: `party.html?join=KOD`.
+- Meddelanden mobil → värd: `hello {pid,name}`, `draw`, `place {slot,artist,title}`, `keep`, `stop`, `next`, `joker`. Värd → mobil: `state` (hela publika läget, `cur` visas först vid reveal), `full`, `kicked`.
+- Återanslutning: mobilen har ett stabilt `party_pid`; samma pid tar tillbaka samma spelare. Max 8 spelare, sena spelare får ett startkort.
+- Regler: rätt placering behåller kortet. Med "keep going" kan man fortsätta turen, men en miss förlorar korten som vunnits under turen. Artist + titel rätt ger ett Hitline-kort (★) som kan läggas var som helst. Värden kan rätta ✓/✗, spela åt en frånvarande spelare och hoppa över tur.
+
+## Deck creator (`deck.html`)
+
+- CSV-tolkningen känner igen Exportifys kolumnnamn på alla språk Exportify har (t.ex. "Låtens namn") och faller tillbaka på kolumnernas position. Titlar som "- 2011 Remaster" städas bort.
+- Kortstorlek ställs in i mm med en decimal (standard 65). Hitster publicerar inget officiellt mått; egna Hitster-kort görs normalt 65–66 mm.
+- Funktioner som bara finns inne i Claude (`window.claude`: `db`, `sample`, `downloads`) slås av automatiskt på GitHub Pages. "Describe your deck to Claude" syns därför inte där, och deck sparas lokalt.
+- Den officiella Jumbo-Hitster-appen läser bara Hitsters egna kort. Våra QR-koder är vanliga Spotify-låtlänkar och skannas med mobilkameran eller en vanlig QR-läsare.
+
+## Kända begränsningar och idéer
+
+- `index.html` och `party.html` har dubblerad kod (temalistan `DECKS`, Spotify, ljud). Ett gemensamt `shared.js` vore bättre, men fråga först – `index.html` används live.
+- Designen "Vinyl" (mörk #15121F, Unbounded + Manrope, färg per årtionde) finns bara i `deck.html`. Ägaren har valt den riktningen även för appens UX.
+- Partyläget är bara testat med låtsas-PeerJS, inte med riktiga telefoner. PeerJS gratis-broker (`0.peerjs.com`) används; på vissa mobilnät kan WebRTC strula utan TURN-server.
+- Utgivningsår i temana kommer från Claudes minne och kan innehålla enstaka fel. Melodifestivalen-teman använder tävlingsåret.
+
+## Testa
+
+```
+python3 -m http.server 8000
+python3 tests/party_smoke_test.py
+```
+
+Kontrollera också syntaxen i varje sidas sista `<script>` (till exempel med `node --check` på ett utdrag) efter ändringar.
