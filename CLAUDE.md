@@ -38,6 +38,7 @@ Hitline är ett Hitster-inspirerat musikspel (gissa året, bygg en tidslinje) so
 - PeerJS-id för rummet: `hitline-party-<kod i gemener>`. Koden är 4 bokstäver utan I och O. Join-länk: `party.html?join=KOD`.
 - Meddelanden mobil → värd: `hello {pid,name}`, `draw`, `place {slot,artist,title}`, `keep`, `stop`, `next`, `joker`. Värd → mobil: `state` (hela publika läget, `cur` visas först vid reveal), `full`, `kicked`.
 - Återanslutning: mobilen har ett stabilt `party_pid`; samma pid tar tillbaka samma spelare. Max 8 spelare, sena spelare får ett startkort.
+- Värden sparar hela spelläget i `localStorage` (`party_host`, i 6 timmar) vid varje `pBroadcast`. Laddas värdens flik om eller stängs den, öppnas samma rumskod igen vid nästa besök (`pOpen(0, saved)` → `pRevive`). Värden skickar `ping` var 4:e sekund; en mobil som inte hört något på 12 sekunder kopplar upp sig igen. "Close room" raderar det sparade läget. Värden får en lämna-sidan-varning mitt i en omgång.
 - Regler: rätt placering behåller kortet. Med "keep going" kan man fortsätta turen, men en miss förlorar korten som vunnits under turen. Artist + titel rätt ger ett Hitline-kort (★) som kan läggas var som helst. Värden kan rätta ✓/✗, spela åt en frånvarande spelare och hoppa över tur.
 
 ## Deck creator (`deck.html`)

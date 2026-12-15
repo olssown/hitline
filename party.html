@@ -164,7 +164,7 @@ h2 .muted,h3 .muted{font-family:Manrope,sans-serif;font-weight:700;letter-spacin
 <body>
 <header class="top">
   <div class="brand"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#0B0912" stroke="#F5F1E8" stroke-width="2"/><circle cx="28" cy="28" r="19" fill="none" stroke="#3A3450" stroke-width="1.5"/><circle cx="28" cy="28" r="13" fill="none" stroke="#3A3450" stroke-width="1.5"/><circle cx="28" cy="28" r="8" fill="#E8478B"/><circle cx="28" cy="28" r="2.5" fill="#0B0912"/></svg><div><span class="wm">hitline</span><small>Party</small></div></div>
-  <nav class="tabs" aria-label="Sections"><a href="#party" data-v="party">Party</a><a href="#spotify" data-v="spotify">Spotify</a><a href="deck.html">Deck creator ↗</a></nav>
+  <nav class="tabs" aria-label="Sections"><a href="#party" data-v="party">Party</a><a href="#spotify" data-v="spotify">Spotify</a><a href="deck.html" target="_blank" rel="noopener">Deck creator ↗</a></nav>
 </header>
 <main>
 <section id="v-spotify" class="view" hidden>
@@ -1886,7 +1886,7 @@ async function login(){
   if(!SP.cid){$('#setupBox').open=true;$('#cid').focus();toast('Add your Spotify Client ID first');return}
   try{const v=rand(64),st=rand(16);store.set('sp_ver',v);store.set('sp_state',st);
     const p=new URLSearchParams({response_type:'code',client_id:SP.cid,scope:SCOPES,code_challenge_method:'S256',code_challenge:await challenge(v),redirect_uri:REDIRECT,state:st});
-    location.href='https://accounts.spotify.com/authorize?'+p}catch(e){toast('Login could not start here. Open the page from your own web address.')}
+    window.hlLeaving=true;location.href='https://accounts.spotify.com/authorize?'+p}catch(e){toast('Login could not start here. Open the page from your own web address.')}
 }
 async function tokenReq(body){
   const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});
@@ -2168,13 +2168,38 @@ function pRenderSetup(){
 }
 ['pDeck','pTarget','pGuess','pStreak'].forEach(id=>$('#'+id).addEventListener('change',()=>{S.deck=$('#pDeck').value;S.target=+$('#pTarget').value;S.guess=$('#pGuess').checked;S.streak=$('#pStreak').checked;saveS();resolveDeck(curDeck())}));
 const pNet=t=>{const el=$('#pNet');el.hidden=!t;el.textContent=t||''};
-function pOpen(tries=0){
+/* The whole game lives in this tab. Save it on every change so a reload, a closed tab or a
+   Spotify login round trip reopens the same room; phones reconnect on their own. */
+const HOST_KEY='party_host',HOST_TTL=6*3600e3;
+function pSave(){if(!PH||!PH.code)return;
+  const d=PH.deck;
+  store.set(HOST_KEY,{t:Date.now(),code:PH.code,phase:PH.phase,turn:PH.turn,draw:PH.draw,discard:PH.discard,cur:PH.cur,target:PH.target,rules:PH.rules,winner:PH.winner,judge:PH.judge,
+    deck:d?{id:d.id,name:d.name,c:d.c,list:d.list}:null,
+    last:PH.last?{ok:PH.last.ok,lost:PH.last.lost||0,won:!!PH.last.won,done:!!PH.last.done}:null,
+    players:PH.players.map(p=>({id:p.id,name:p.name,color:p.color,tl:p.tl,tokens:p.tokens}))})}
+function pRevive(k,peer){
+  const R={...PH0,...k,peer,conns:{},shown:''};delete R.t;
+  R.players=(k.players||[]).map(p=>({...p,conn:null,on:false}));
+  const cp=R.players[R.turn];
+  R.streak=cp?cp.tl.filter(c=>c.risk):[];
+  if(k.last&&cp){const cur=R.cur,it=cur?cp.tl.find(c=>c.mark&&!c.start&&c.y===cur.y&&c.t===cur.t&&c.a===cur.a):null;
+    R.last={...k.last,P:cp,item:it||null};if(!k.last.ok)R.last.lose=R.streak.slice()}
+  return R}
+function pOpen(tries=0,keep=null){
   if(!window.Peer){pNet('The connection library could not load. Check the internet connection and reload.');return}
   unlockAudio();
-  const code=mkCode();pNet('Opening the room…');
+  const code=keep?keep.code:mkCode();pNet(keep?`Reopening room ${code}…`:'Opening the room…');
   const peer=new Peer(peerName(code),{debug:0});
-  peer.on('open',()=>{PH={...PH0,peer,code,conns:{},players:[],phase:'lobby'};pNet('');pShow();});
-  peer.on('error',e=>{if(e&&e.type==='unavailable-id'&&tries<5){peer.destroy();pOpen(tries+1);return}
+  peer.on('open',()=>{
+    PH=keep?pRevive(keep,peer):{...PH0,peer,code,conns:{},players:[],phase:'lobby'};pNet('');pSave();pShow();
+    const iv=setInterval(()=>{if(!PH||PH.peer!==peer){clearInterval(iv);return}PH.players.forEach(p=>{if(p.conn&&p.on){try{p.conn.send({type:'ping'})}catch(e){}}})},4000);
+    if(keep){toast(`Room ${code} is back. Phones reconnect by themselves.`);if(PH.deck)resolveDeck(PH.deck);
+      const L=PH.last,P=PH.players[PH.turn];
+      if(PH.phase==='over'){const w=PH.players.find(p=>p.id===PH.winner);if(w)showPartyWin(w)}
+      else if(PH.phase==='reveal'&&L&&P){if(!L.ok&&!L.done)setTimeout(()=>{if(pDropWrong()){pBroadcast();pShow()}},1200);else if(L.won)setTimeout(()=>{pToken();pWin(P)},800)}}});
+  peer.on('error',e=>{if(e&&e.type==='unavailable-id'&&keep&&tries<20){peer.destroy();pNet(`Reopening room ${code}… waiting for the old connection to close.`);setTimeout(()=>pOpen(tries+1,keep),2000);return}
+    if(e&&e.type==='unavailable-id'&&keep){store.del(HOST_KEY);pNet(`Room ${code} could not be reopened. Open a new room and let everyone join again.`);return}
+    if(e&&e.type==='unavailable-id'&&tries<5){peer.destroy();pOpen(tries+1);return}
     if(PH&&PH.peer===peer&&e&&(e.type==='network'||e.type==='server-error'||e.type==='socket-error'))toast('Connection hiccup. Trying again…');
     else if(!PH||PH.peer!==peer)pNet('Could not open a room ('+(e&&e.type||'error')+'). Check the internet connection and try again.')});
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(_){}});
@@ -2184,7 +2209,7 @@ function pOpen(tries=0){
   });
 }
 $('#pOpen').addEventListener('click',()=>pOpen());
-function pClose(){try{PH&&PH.peer&&PH.peer.destroy()}catch(e){}stopAudio();PH=null;pShow()}
+function pClose(){try{PH&&PH.peer&&PH.peer.destroy()}catch(e){}stopAudio();PH=null;store.del(HOST_KEY);pShow()}
 let closeArm=0;
 $('#pClose').addEventListener('click',e=>{if(Date.now()-closeArm>3000){closeArm=Date.now();e.target.textContent='Tap again to close';setTimeout(()=>e.target.textContent='Close room',3000);return}pClose()});
 let endArm=0;
@@ -2276,7 +2301,7 @@ function pState(forId){
     judge:PH.judge?{a:PH.judge.a,t:PH.judge.t}:null,
     players:PH.players.map(p=>({id:p.id,name:p.name,color:p.color,on:!!p.on,tokens:p.tokens,tl:p.tl.map(pub)}))};
 }
-function pBroadcast(){if(!PH)return;PH.players.forEach(p=>{if(p.conn&&p.on){try{p.conn.send(pState(p.id))}catch(e){}}})}
+function pBroadcast(){if(!PH)return;PH.players.forEach(p=>{if(p.conn&&p.on){try{p.conn.send(pState(p.id))}catch(e){}}});pSave()}
 function pShow(){
   const room=!!PH;$('#pSetup').hidden=room;$('#pLobby').hidden=!room||PH.phase!=='lobby';$('#pGame').hidden=!room||PH.phase==='lobby';
   if(!room){pRenderSetup();return}
@@ -2325,14 +2350,20 @@ function qConnect(){
   if(!QP||QP.destroyed){QP=new Peer({debug:0});QP.on('error',e=>{if(e&&e.type==='peer-unavailable'){qStatus('No room with that code. Check the code on the big screen.');$('#qGo').disabled=false;if(QS)qRetry()}else if(!QS){qStatus('Could not connect ('+(e&&e.type||'error')+'). Try again.');$('#qGo').disabled=false}});
     QP.on('disconnected',()=>{try{QP.reconnect()}catch(_){}})}
   const go=()=>{const c=QP.connect(peerName(code),{reliable:true});QC=c;
-    c.on('open',()=>{clearTimeout(qTimer);c.send({type:'hello',pid:QPID,name})});
-    c.on('data',msg=>{if(!msg||typeof msg!=='object')return;if(msg.type==='state'){QS=msg;$('#qJoin').hidden=true;$('#qPlay').hidden=false;qRender()}
+    c.on('open',()=>{clearTimeout(qTimer);qSeen=Date.now();c.send({type:'hello',pid:QPID,name})});
+    c.on('data',msg=>{if(!msg||typeof msg!=='object')return;if(QC===c)qSeen=Date.now();if(msg.type==='state'){QS=msg;$('#qJoin').hidden=true;$('#qPlay').hidden=false;qRender()}
       if(msg.type==='full'){qStatus('This room is full (8 players).');$('#qGo').disabled=false}
       if(msg.type==='kicked'){QS=null;QC=null;$('#qPlay').hidden=true;$('#qJoin').hidden=false;qStatus('The host removed you from the room.');$('#qGo').disabled=false}});
     c.on('close',()=>{if(QC===c&&QS){$('#qBanner').className='qbanner';$('#qBanner').textContent='Lost the connection. Reconnecting…';qRetry()}});};
   if(QP.open)go();else QP.once('open',go);
 }
 function qRetry(){clearTimeout(qTimer);qTimer=setTimeout(()=>{if(QS)qConnect()},2500)}
+// The host pings every 4 s. If it goes quiet (host tab reloaded or closed), drop the dead link and reconnect;
+// the host reopens the same room code, so this finds it again.
+let qSeen=0;
+setInterval(()=>{if(!QS||Date.now()-qSeen<12000)return;qSeen=Date.now();
+  const B=$('#qBanner');B.className='qbanner';B.innerHTML='<b>Reconnecting…</b>The big screen dropped out. Hang on, your cards are safe.';
+  const old=QC;QC=null;try{old&&old.close()}catch(_){}qConnect()},3000);
 $('#qGo').addEventListener('click',qConnect);
 $('#qName').addEventListener('keydown',e=>{if(e.key==='Enter')qConnect()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&QS&&(!QC||!QC.open))qConnect()});
@@ -2388,6 +2419,10 @@ window.addEventListener('hashchange',route);
 (async()=>{
   if(partyInit())return;
   renderSpotify();route();
+  const saved=store.get(HOST_KEY,null);
+  if(saved&&saved.code&&Date.now()-(saved.t||0)<HOST_TTL)pOpen(0,saved);else store.del(HOST_KEY);
+  // Ask before the host tab closes or reloads mid-game; if they leave anyway the room comes back on the next visit.
+  window.addEventListener('beforeunload',e=>{if(PH&&PH.phase!=='lobby'&&PH.phase!=='over'&&!window.hlLeaving){e.preventDefault();e.returnValue=''}});
   await handleCallback();route();
   if(SP.tok){await loadMe();resolveDeck(curDeck())}
 })();
