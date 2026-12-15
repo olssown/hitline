@@ -2070,9 +2070,20 @@ const saveS=()=>store.set('setup',S);
 const deckRange=d=>{const ys=d.list.map(s=>s.y);d.range=Math.min(...ys)+'–'+Math.max(...ys)};
 let CUSTOM=store.get('decks',[]);CUSTOM.forEach(d=>{deckRange(d);DECKS.push(d)});
 const saveCustom=()=>store.set('decks',CUSTOM);
-// decks saved in the Deck creator (deck.html, same site)
-(store.get('hl-decks',[])||[]).forEach(d=>{const list=(d&&d.list||[]).filter(s=>s.t&&s.a&&+s.y&&s.id).map(s=>({t:String(s.t),a:String(s.a),y:+s.y,id:String(s.id)}));
-  if(list.length>=5){const dk={id:'dc-'+d.id,name:String(d.name||'My deck').slice(0,40)+' (Deck creator)',c:'#E8478B',custom:true,list};deckRange(dk);DECKS.push(dk)}});
+// Decks from the Deck creator (deck.html, same site): every saved deck, plus the unsaved working list.
+// A song needs title, artist and year; without a Spotify link the game finds it by search.
+// Reloaded when deck.html (open in another tab) changes them.
+function loadCreatorDecks(){
+  for(let i=DECKS.length-1;i>=0;i--)if(DECKS[i].creator)DECKS.splice(i,1);
+  const songs=d=>(d&&d.list||[]).filter(s=>s&&s.t&&s.a&&+s.y).map(s=>({t:String(s.t),a:String(s.a),y:+s.y,id:/^[A-Za-z0-9]{22}$/.test(s.id||'')?s.id:''}));
+  const add=(id,name,list)=>{if(list.length<5)return;const dk={id,name,c:'#E8478B',custom:true,creator:true,list};deckRange(dk);DECKS.push(dk)};
+  const saved=store.get('hl-decks',[])||[];
+  saved.forEach(d=>add('dc-'+d.id,String(d.name||'My deck').slice(0,40)+' (Deck creator)',songs(d)));
+  const cr=store.get('hl-creator',null);
+  if(cr&&!saved.some(d=>d.id===cr.deckId&&JSON.stringify(songs(d))===JSON.stringify(songs(cr))))add('dc-working',String(cr.name||'My music deck').slice(0,40)+' (Deck creator, unsaved)',songs(cr));
+}
+loadCreatorDecks();
+window.addEventListener('storage',e=>{if(e.key==='hl-decks'||e.key==='hl-creator'){loadCreatorDecks();if(!PH)renderSetup()}});
 const curDeck=()=>DECKS.find(d=>d.id===S.deck)||DECKS[0];
 const renderSetup=()=>{try{pRenderSetup()}catch(e){}};
 

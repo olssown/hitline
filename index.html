@@ -821,11 +821,25 @@ const saveS=()=>store.set('setup',S);
 const deckRange=d=>{const ys=d.list.map(s=>s.y);d.range=Math.min(...ys)+'–'+Math.max(...ys)};
 let CUSTOM=store.get('decks',[]);CUSTOM.forEach(d=>{deckRange(d);DECKS.push(d)});
 const saveCustom=()=>store.set('decks',CUSTOM);
+// Decks from the Deck creator (deck.html, same site): every saved deck, plus the unsaved working list.
+// A song needs title, artist and year; without a Spotify link the game finds it by search.
+// Reloaded when deck.html (open in another tab) changes them.
+function loadCreatorDecks(){
+  for(let i=DECKS.length-1;i>=0;i--)if(DECKS[i].creator)DECKS.splice(i,1);
+  const songs=d=>(d&&d.list||[]).filter(s=>s&&s.t&&s.a&&+s.y).map(s=>({t:String(s.t),a:String(s.a),y:+s.y,id:/^[A-Za-z0-9]{22}$/.test(s.id||'')?s.id:''}));
+  const add=(id,name,list)=>{if(list.length<5)return;const dk={id,name,c:'#E8478B',custom:true,creator:true,list};deckRange(dk);DECKS.push(dk)};
+  const saved=store.get('hl-decks',[])||[];
+  saved.forEach(d=>add('dc-'+d.id,String(d.name||'My deck').slice(0,40),songs(d)));
+  const cr=store.get('hl-creator',null);
+  if(cr&&!saved.some(d=>d.id===cr.deckId&&JSON.stringify(songs(d))===JSON.stringify(songs(cr))))add('dc-working',String(cr.name||'My music deck').slice(0,40)+' (unsaved)',songs(cr));
+}
+loadCreatorDecks();
+window.addEventListener('storage',e=>{if(e.key==='hl-decks'||e.key==='hl-creator'){loadCreatorDecks();try{renderSetup()}catch(_){}}});
 const curDeck=()=>DECKS.find(d=>d.id===S.deck)||DECKS[0];
 function renderSetup(){
   $('#pc').innerHTML=[1,2,3,4].map(n=>`<button class="chip ${S.n==n?'on':''}" data-n="${n}" aria-pressed="${S.n==n}">${n}</button>`).join('');
   $('#names').innerHTML=Array.from({length:S.n},(_,i)=>`<label><span class="dot" style="background:${PC[i]}"></span><input data-i="${i}" value="${esc(S.names[i]||'Player '+(i+1))}" maxlength="16" aria-label="Player ${i+1} name"></label>`).join('');
-  $('#themes').innerHTML=DECKS.map(d=>`<button class="theme ${S.deck==d.id?'on':''}" data-deck="${esc(d.id)}" style="--c:${d.c}" aria-pressed="${S.deck==d.id}"><b>${esc(d.name)}</b><small>${d.custom?'Playlist · ':''}${d.list.length} songs · ${d.range}</small></button>`).join('');
+  $('#themes').innerHTML=DECKS.map(d=>`<button class="theme ${S.deck==d.id?'on':''}" data-deck="${esc(d.id)}" style="--c:${d.c}" aria-pressed="${S.deck==d.id}"><b>${esc(d.name)}</b><small>${d.creator?'Your deck · ':d.custom?'Playlist · ':''}${d.list.length} songs · ${d.range}</small></button>`).join('');
   $('#plSaved').innerHTML=CUSTOM.length?'<b>Imported playlists:</b> '+CUSTOM.map(d=>`<span class="tag">${esc(d.name)} <button data-rm="${esc(d.id)}" aria-label="Remove ${esc(d.name)}">×</button></span>`).join(' '):'';
   $('#target').value=S.target;$('#rGuess').checked=S.guess;$('#rStreak').checked=S.streak;$('#rRisk').value=S.risk;$('#rRisk').disabled=!S.streak;
   const d=curDeck(),have=d.list.filter(s=>s.id||IDS[key(s)]).length;
