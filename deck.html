@@ -105,7 +105,7 @@ ol{padding-left:22px}ol li{margin:4px 0}
 .deck .ic i{width:14px;height:14px;border-radius:50%;background:var(--gold)}
 .deck.cur{border-color:var(--ink)}
 .deck b{font-size:16px;line-height:1.2;overflow-wrap:anywhere;display:block}.deck small{color:var(--quiet)}
-.deck .row{grid-column:1/-1}.deck .row .btn{min-height:40px;padding:6px 12px;flex:1}
+.deck .row,.deck>b,.deck>small{grid-column:1/-1}.deck .row .btn{min-height:40px;padding:6px 12px;flex:1}
 .dirty{color:var(--coral);font-weight:800}
 .ask{background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(120deg,var(--coral),var(--gold),var(--pink),var(--indigo)) border-box;border:1.5px solid transparent}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
@@ -115,7 +115,12 @@ ol{padding-left:22px}ol li{margin:4px 0}
 .toast.on{transform:translateX(-50%)}
 @media(max-width:600px){.btn{flex:1 1 auto}.brand .wm{font-size:26px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Embedded as the Deck creator tab inside index.html / party.html: the host page has the logo and menu */
+.embed .brand,.embed .tabs a[href="party.html"]{display:none}
+.embed main{padding-top:14px}
+.embed .top{justify-content:flex-start}
 </style>
+<script>if(window.self!==window.top)document.documentElement.classList.add('embed')</script>
 </head>
 <body>
 <main>

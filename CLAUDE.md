@@ -12,6 +12,8 @@ Hitline är ett Hitster-inspirerat musikspel (gissa året, bygg en tidslinje) so
 | `README.md` | Publik beskrivning av repot. |
 | `tests/` | Playwright-rökttest för partyläget med en låtsas-PeerJS. |
 
+`deck.html` visas också som fliken "Deck creator" inne i `index.html` (`#deck`) och `party.html` (`#deck`): sidan laddas i en iframe (`#deckFrame`) och får klassen `embed`, som döljer dess egen logga och Party-länk. Samma sajt, så sparade deck delas direkt.
+
 ## Teknik och regler
 
 - **Inget byggsteg.** Varje sida är en fristående HTML-fil med inline CSS och vanilla JS i ett `{ … }`-block. Behåll det så om inte ägaren ber om något annat.

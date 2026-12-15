@@ -170,6 +170,7 @@ ol li{margin:4px 0}
 .qbanner b{font-family:'Lilita One';font-weight:400;font-size:34px;display:block;line-height:1.05}
 #qBtns{margin:10px 0}
 @media(max-width:700px){.lobby{grid-template-columns:1fr}}
+.deckframe{display:block;width:100%;height:calc(100vh - 100px);min-height:520px;border:3px solid var(--line);border-radius:22px;box-shadow:var(--sh);background:#15121F}
 /* TV mode (party.html?tv): read from across the room, steered with a remote */
 body.tv{zoom:1.35}
 body.tv .tabs,body.tv #pCopy,body.tv .side>p.muted{display:none}
@@ -180,7 +181,7 @@ body.tv .pqr{width:min(300px,30vw)}
 <body>
 <header class="top">
   <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="6" width="22" height="28" rx="5" fill="#2e6bff" stroke="currentColor" stroke-width="3" transform="rotate(-10 14 20)"/><rect x="14" y="5" width="22" height="28" rx="5" fill="#ff3e7f" stroke="currentColor" stroke-width="3" transform="rotate(8 25 19)"/><path d="M23 26V13l7-2v11" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="21" cy="26" r="2.6" fill="#fff"/><circle cx="28" cy="23" r="2.6" fill="#fff"/></svg>Hitline <small style="font:700 13px Nunito;opacity:.6">party</small></div>
-  <nav class="tabs" aria-label="Sections"><a href="#party" data-v="party">Party</a><a href="deck.html" target="_blank" rel="noopener">Deck creator</a><a href="#spotify" data-v="spotify">Spotify</a></nav>
+  <nav class="tabs" aria-label="Sections"><a href="#party" data-v="party">Party</a><a href="#deck" data-v="deck">Deck creator</a><a href="#spotify" data-v="spotify">Spotify</a></nav>
 </header>
 <main>
 <section id="v-spotify" class="view" hidden>
@@ -313,6 +314,10 @@ body.tv .pqr{width:min(300px,30vw)}
       <div class="score" id="qScore" style="margin-top:16px"></div>
     </div>
   </div>
+</section>
+
+<section id="v-deck" class="view" hidden>
+  <iframe class="deckframe" id="deckFrame" title="Deck creator"></iframe>
 </section>
 
 <div class="win" id="win" hidden></div>
@@ -2480,8 +2485,11 @@ function tvInit(){
 /* ---------- Routing ---------- */
 function route(){
   if(PARTY_JOIN!==null)return;
-  let v=location.hash.slice(1);if(!['party','spotify'].includes(v))v='party';
-  ['party','spotify'].forEach(k=>{$('#v-'+k).hidden=k!==v});if(v==='party')pShow();
+  let v=location.hash.slice(1);if(!['party','deck','spotify'].includes(v))v='party';
+  ['party','deck','spotify'].forEach(k=>{$('#v-'+k).hidden=k!==v});
+  // Deck creator lives in this page as a tab (deck.html in a frame, same site, so saved decks are shared)
+  if(v==='deck'){const f=$('#deckFrame');if(!f.getAttribute('src'))f.src='deck.html'}
+  if(v==='party'){loadCreatorDecks();if(!PH)renderSetup();pShow()}
   document.querySelectorAll('.tabs a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
 }
 window.addEventListener('hashchange',route);

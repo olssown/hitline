@@ -135,6 +135,7 @@ ol li{margin:4px 0}
 .confetti{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:conf 3s linear infinite}
 @keyframes conf{to{transform:translateY(110vh) rotate(720deg)}}
 /* board */
+.deckframe{display:block;width:100%;height:calc(100vh - 100px);min-height:520px;border:3px solid var(--line);border-radius:22px;box-shadow:var(--sh);background:#15121F}
 .cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 16px}
 .col{scroll-snap-align:start;background:var(--panel);border:3px solid var(--line);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh)}
 .col h3{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:12px;color:#fff;background:var(--cc);margin:0}
@@ -162,7 +163,7 @@ ol li{margin:4px 0}
 <body>
 <header class="top">
   <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="6" width="22" height="28" rx="5" fill="#2e6bff" stroke="currentColor" stroke-width="3" transform="rotate(-10 14 20)"/><rect x="14" y="5" width="22" height="28" rx="5" fill="#ff3e7f" stroke="currentColor" stroke-width="3" transform="rotate(8 25 19)"/><path d="M23 26V13l7-2v11" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="21" cy="26" r="2.6" fill="#fff"/><circle cx="28" cy="23" r="2.6" fill="#fff"/></svg>Hitline <small style="font:700 13px Nunito;opacity:.6">v5</small></div>
-  <nav class="tabs" aria-label="Sections"><a href="#play" data-v="play">Play</a><a href="#board" data-v="board">Board</a><a href="#spotify" data-v="spotify">Spotify</a></nav>
+  <nav class="tabs" aria-label="Sections"><a href="#play" data-v="play">Play</a><a href="#board" data-v="board">Board</a><a href="#deck" data-v="deck">Deck creator</a><a href="#spotify" data-v="spotify">Spotify</a></nav>
 </header>
 <main>
 <section id="v-spotify" class="view" hidden>
@@ -274,6 +275,9 @@ ol li{margin:4px 0}
   </div>
   <p class="muted" id="seedNote">Sample ideas to start you off. Edit, move or delete them. Drag cards between columns, or use the arrows.</p>
   <div class="cols" id="cols"></div>
+</section>
+<section id="v-deck" class="view" hidden>
+  <iframe class="deckframe" id="deckFrame" title="Deck creator"></iframe>
 </section>
 </main>
 
@@ -1116,8 +1120,11 @@ $('#copyRedir').addEventListener('click',()=>copy(REDIRECT,'Redirect URI'));
 
 /* ---------- Routing ---------- */
 function route(){
-  let v=location.hash.slice(1);if(!['play','board','spotify'].includes(v))v=(SP.tok||store.get('chose',0))?'play':'spotify';
-  ['play','board','spotify'].forEach(k=>{$('#v-'+k).hidden=k!==v});
+  let v=location.hash.slice(1);if(!['play','board','deck','spotify'].includes(v))v=(SP.tok||store.get('chose',0))?'play':'spotify';
+  ['play','board','deck','spotify'].forEach(k=>{$('#v-'+k).hidden=k!==v});
+  // Deck creator lives in this page as a tab (deck.html in a frame, same site, so saved decks are shared)
+  if(v==='deck'){const f=$('#deckFrame');if(!f.getAttribute('src'))f.src='deck.html'}
+  if(v==='play'){loadCreatorDecks();try{renderSetup()}catch(_){}}
   document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
   if(v==='board')renderBoard();
 }
