@@ -6,13 +6,14 @@ Hitline är ett Hitster-inspirerat musikspel (gissa året, bygg en tidslinje) so
 
 | Fil | Roll |
 | --- | --- |
-| `index.html` | "v5": hela spelet på en enhet (teman, regler, idétavla/kanban, Spotify-inloggning). Rör inte utan att be om lov – den används live. |
+| `index.html` | Landningssidan på hitline.se/: hero, provrunda (iTunes-klipp via JSONP), hur det funkar, spellägen, regler. Gamla länkar `/#play`, `#board`, `#deck`, `#spotify` skickas vidare till `play.html`. |
+| `play.html` | "v5": hela spelet på en enhet (teman, regler, idétavla/kanban, Spotify-inloggning). Hette `index.html` fram till december 2026. Rör inte utan att be om lov – den används live. |
 | `party.html` | Partyläge (Kahoot-stil): datorn är värd och spelar musiken, mobiler går med via kod/QR. Innehåller bara Party + Spotify-fliken. |
-| `deck.html` | Deck creator i designen "Vinyl": CSV → tryckbara kort (PDF) eller digitala kort. Sparade deck (och den osparade arbetslistan) blir teman i `party.html` och `index.html` via `loadCreatorDecks()`, som laddar om dem när deck.html ändrar dem i en annan flik. Låtar utan Spotify-länk hittas via sökning. |
+| `deck.html` | Deck creator i designen "Vinyl": CSV → tryckbara kort (PDF) eller digitala kort. Sparade deck (och den osparade arbetslistan) blir teman i `party.html` och `play.html` via `loadCreatorDecks()`, som laddar om dem när deck.html ändrar dem i en annan flik. Låtar utan Spotify-länk hittas via sökning. |
 | `README.md` | Publik beskrivning av repot. |
 | `tests/` | Playwright-rökttest för partyläget med en låtsas-PeerJS. |
 
-`deck.html` visas också som fliken "Deck creator" inne i `index.html` (`#deck`) och `party.html` (`#deck`): sidan laddas i en iframe (`#deckFrame`) och får klassen `embed`, som döljer dess egen logga och Party-länk. Samma sajt, så sparade deck delas direkt.
+`deck.html` visas också som fliken "Deck creator" inne i `play.html` (`#deck`) och `party.html` (`#deck`): sidan laddas i en iframe (`#deckFrame`) och får klassen `embed`, som döljer dess egen logga och Party-länk. Samma sajt, så sparade deck delas direkt.
 
 ## Teknik och regler
 
@@ -29,7 +30,8 @@ Hitline är ett Hitster-inspirerat musikspel (gissa året, bygg en tidslinje) so
 ## Spotify
 
 - Inloggning med OAuth PKCE. `REDIRECT = location.origin + location.pathname`, så varje sida som loggar in behöver sin egen Redirect URI i Spotify-appen:
-  `https://hitline.se/` och `https://hitline.se/party.html`. `localStorage` är per domän: data som sparats på olssown.github.io syns inte på hitline.se.
+  `https://hitline.se/play.html` och `https://hitline.se/party.html`. `localStorage` är per domän: data som sparats på olssown.github.io syns inte på hitline.se.
+- **Ägarläge:** Spotify-fliken, spellisteimport och ljudlägesvalet har klassen `own` och döljs (`html:not(.owner) .own`) för alla utom ägaren. Fem snabba tryck på `.brand` slår på/av ägarläget (`hl_owner` i `localStorage`; utan värde räknas en sparad `sp_tok` som ägare). Det är bara gömt, inte skyddat – Spotifys allowlist är det riktiga skyddet. Spotifys Developer Policy förbjuder spel/quiz och kommersiell användning, så Spotify ska inte bli öppet för alla.
 - Appen är i **Development mode**: bara användare under User Management kan logga in, och ägaren behöver Premium.
 - Efter Spotifys ändringar i februari 2026 returneras inte längre `product` (Premium-flaggan) till sådana appar, och spellistors innehåll (`/playlists/{id}/items`, fält `items`/`item`) returneras bara för listor användaren äger eller samarbetar på.
 - Ljudlägen (`audioMode()`): `browser` = hela låtar via Web Playback SDK på datorn; `app` = Spotify Connect till användarens app; `preview` = 30-sekundersklipp från Apple, med Deezer som reserv. Mobiler i partyläget spelar inget ljud.
@@ -55,8 +57,8 @@ Hitline är ett Hitster-inspirerat musikspel (gissa året, bygg en tidslinje) so
 
 ## Kända begränsningar och idéer
 
-- `index.html` och `party.html` har dubblerad kod (temalistan `DECKS`, Spotify, ljud). Ett gemensamt `shared.js` vore bättre, men fråga först – `index.html` används live.
-- Designen: `index.html` och `party.html` har samma stil (Lilita One + Nunito, tjocka konturer, hårda skuggor; mörk `#1d1733` eller solrosgul `#ffd23f` efter systemets ljust/mörkt-läge). `party.html` är låst till mörkt (`data-theme="dark"`), det är det ägaren känner igen och tycker är snyggast. `deck.html` har en annan stil ("Vinyl"). En enhetlig design ska tas fram med Claude Design, se `DESIGN_PROMPT.md`.
+- `play.html` och `party.html` har dubblerad kod (temalistan `DECKS`, Spotify, ljud). Ett gemensamt `shared.js` vore bättre, men fråga först – `play.html` används live.
+- Designen: `index.html` (låst mörk), `play.html` och `party.html` har samma stil (Lilita One + Nunito, tjocka konturer, hårda skuggor; mörk `#1d1733` eller solrosgul `#ffd23f` efter systemets ljust/mörkt-läge). `party.html` är låst till mörkt (`data-theme="dark"`), det är det ägaren känner igen och tycker är snyggast. `deck.html` har en annan stil ("Vinyl"). En enhetlig design ska tas fram med Claude Design, se `DESIGN_PROMPT.md`.
 - Partyläget är bara testat med låtsas-PeerJS, inte med riktiga telefoner. PeerJS gratis-broker (`0.peerjs.com`) används; på vissa mobilnät kan WebRTC strula utan TURN-server.
 - Utgivningsår i temana kommer från Claudes minne och kan innehålla enstaka fel. Melodifestivalen-teman använder tävlingsåret.
 

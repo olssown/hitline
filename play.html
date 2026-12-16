@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffd23f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hitline">
+<title>Hitline music timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<script>/* Owner mode: the Spotify login is hidden until the owner taps the logo 5 times. */try{var o=localStorage.getItem('hl_owner');if(o==='1'||(o===null&&localStorage.getItem('sp_tok')))document.documentElement.classList.add('owner')}catch(e){}</script>
+<style>
+/* VOICE: loud, friendly party game; short imperative hints.
+   IDEA: a stack of chunky printed game cards on a sunny tabletop.
+   PICTURE: the big draw card that flips, and the timeline of cards below it.
+   COLOUR and TYPE: sunflower ground, hot pink + electric blue, ink outlines; Lilita One + Nunito.
+   LAYOUT: top tabs; play = scoreboard, card, timeline stacked; board = 4 snap-scrolling columns. */
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1d1733);--ink:light-dark(#1d1733,#fff4d6);--panel:light-dark(#fff8e3,#2b2349);--soft:light-dark(#ffe58a,#3a3060);--line:light-dark(#1d1733,#0c0918);--pink:#ff3e7f;--blue:#2e6bff;--green:#16b873;--red:#e8333f;--sh:4px 4px 0 var(--line)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;background-image:radial-gradient(circle at 12% 18%,rgba(255,62,127,.18) 0 90px,transparent 91px),radial-gradient(circle at 88% 70%,rgba(46,107,255,.16) 0 120px,transparent 121px);background-attachment:fixed}
+h1,h2,h3,.brand,.big-year{font-family:'Lilita One',Nunito,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px max(4vw,14px)}
+.brand{font-size:30px;display:flex;align-items:center;gap:8px}
+.brand svg{width:34px;height:34px}
+.tabs{display:flex;gap:6px;background:var(--panel);border:3px solid var(--line);border-radius:999px;padding:4px;box-shadow:var(--sh)}
+.tabs a{padding:8px 16px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:900;min-height:40px;display:flex;align-items:center}
+.tabs a.on{background:var(--pink);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px) 60px}
+.view[hidden],[hidden]{display:none!important}
+.panel{background:var(--panel);border:3px solid var(--line);border-radius:22px;box-shadow:var(--sh);padding:clamp(16px,3vw,28px)}
+.btn{border:3px solid var(--line);border-radius:14px;padding:10px 18px;min-height:46px;font-weight:900;background:var(--panel);box-shadow:3px 3px 0 var(--line);transition:transform .1s}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.btn.pink{background:var(--pink);color:#fff}.btn.blue{background:var(--blue);color:#fff}.btn.sp{background:#1ed760;color:#0b0b0b}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h2{font-size:clamp(30px,5vw,46px);margin:8px 0 12px}
+h3{font-size:22px;margin:0 0 10px}
+.muted{opacity:.75;font-size:14px}
+input,textarea,select{width:100%;background:light-dark(#fff,#1d1733);border:3px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;min-height:46px}
+textarea{min-height:110px;resize:vertical}
+label.f{display:block;font-weight:900;margin:10px 0 4px}
+code{overflow-wrap:anywhere;background:var(--soft);padding:2px 6px;border-radius:6px;font-size:14px}
+/* login */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:center;margin-top:10px}
+.fan{position:relative;height:300px}
+.fan .face{position:absolute;width:150px;height:200px;left:50%;top:40px}
+.status{margin:14px 0;padding:10px 14px;border-radius:12px;background:var(--soft);font-weight:700}
+details{margin-top:16px}summary{font-weight:900;cursor:pointer;min-height:44px;display:flex;align-items:center}
+ol li{margin:4px 0}
+/* setup */
+.setup{display:grid;gap:18px}
+.chip{border:3px solid var(--line);border-radius:12px;min-width:52px;min-height:48px;font-weight:900;font-size:20px;background:var(--panel);box-shadow:3px 3px 0 var(--line)}
+.chip.on{background:var(--blue);color:#fff}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
+.names label{display:flex;gap:8px;align-items:center}
+.dot{width:16px;height:16px;border-radius:50%;flex:none;border:2px solid var(--line)}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.theme{text-align:left;border:3px solid var(--line);border-radius:16px;padding:14px;min-height:96px;background:var(--c);color:#fff;box-shadow:3px 3px 0 var(--line);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.theme b{font-family:'Lilita One';font-weight:400;font-size:21px;line-height:1.05;text-shadow:2px 2px 0 rgba(0,0,0,.25)}
+.theme small{font-weight:700;opacity:.95}
+.theme::after{content:'';position:absolute;right:-18px;top:-18px;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.2)}
+.theme.on{outline:4px solid var(--ink);outline-offset:3px;transform:rotate(-1.5deg)}
+/* game */
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:6px 0 16px}
+.pl{background:var(--panel);border:3px solid var(--line);border-radius:14px;padding:8px 12px;position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:8px;font-weight:900}
+.pl i{position:absolute;left:0;bottom:0;height:6px;background:var(--c);transition:width .5s}
+.pl.on{background:var(--c);color:#fff}
+.pl.on i{background:#fff}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+.flip{--w:clamp(170px,26vw,220px);width:var(--w);aspect-ratio:3/4;perspective:1200px;border:0;padding:0;background:none}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .75s cubic-bezier(.3,1.35,.5,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;border:3px solid var(--line);box-shadow:6px 6px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;overflow:hidden}
+.back{background:repeating-conic-gradient(from 0deg,var(--pink) 0 15deg,#ff5f96 15deg 30deg);color:#fff}
+.back .disc{width:62%;aspect-ratio:1;border-radius:50%;background:var(--line);display:grid;place-items:center;border:5px solid #fff}
+.back svg{width:46%;height:46%}
+.front{transform:rotateY(180deg);background:#fffdf5;color:#1d1733;border-top:14px solid var(--dc,var(--blue))}
+.big-year{font-size:clamp(46px,8vw,64px);color:var(--dc,var(--blue))}
+.front .t{font-weight:900;font-size:17px;line-height:1.2;margin-top:6px}
+.front .a{font-size:14px;opacity:.8}
+.badge{margin-top:10px;padding:4px 12px;border-radius:999px;color:#fff;font-weight:900;font-size:14px}
+.eq{display:flex;gap:5px;align-items:flex-end;height:46px;margin:10px 0}
+.eq span{width:9px;background:var(--dc,var(--pink));border-radius:4px;animation:eq 0.9s ease-in-out infinite}
+.eq span:nth-child(2){animation-delay:-.3s}.eq span:nth-child(3){animation-delay:-.6s}.eq span:nth-child(4){animation-delay:-.15s}.eq span:nth-child(5){animation-delay:-.45s}
+@keyframes eq{0%,100%{height:20%}50%{height:100%}}
+.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.side h3{font-size:clamp(26px,4vw,36px)}
+.msg{font-size:18px;font-weight:700;min-height:54px}
+.player{margin:10px 0}
+.embed{position:relative;border-radius:14px;overflow:hidden;border:3px solid var(--line);height:86px;background:#121212}
+.embed iframe{border:0;display:block;width:100%;height:80px}
+.pv{display:flex;gap:12px;align-items:center;background:var(--panel);border:3px solid var(--line);border-radius:14px;padding:8px}
+.pv .btn{min-width:110px}
+.bar{flex:1;height:14px;border:2px solid var(--line);border-radius:999px;overflow:hidden;background:var(--soft)}
+.bar i{display:block;height:100%;width:0;background:var(--pink);transition:width .25s linear}
+.guess{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.judge{margin:10px 0}.jchip{border:3px solid var(--line);border-radius:999px;padding:6px 14px;min-height:44px;font-weight:900;background:var(--red);color:#fff}
+.jchip.yes{background:var(--green)}
+.tok{background:#ffd23f;color:#1d1733;border-radius:999px;padding:0 8px;font-size:14px}
+.pl.on .tok{background:#fff}
+.mini.joker{background:linear-gradient(160deg,#ffd23f,#ff8a00);border-top-color:#1d1733}
+.mini.joker b{color:#1d1733;font-family:Nunito;font-weight:900}
+.mini.risk{border-style:dashed}
+.mini em{font-style:normal;font-size:11px;font-weight:900;color:var(--red);margin-top:4px}
+.tog{display:flex;gap:12px;align-items:flex-start;margin:10px 0;cursor:pointer}
+.tog input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--pink)}
+.tag{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border-radius:999px;padding:2px 4px 2px 12px;margin:3px 2px;font-weight:700}
+.tag button{border:0;background:var(--line);color:#fff;border-radius:50%;width:28px;height:28px;font-weight:900}
+.mask{position:absolute;left:0;top:0;bottom:0;right:78px;background:repeating-linear-gradient(135deg,#1d1733 0 12px,#2a2148 12px 24px);color:#fff;display:flex;align-items:center;padding:0 14px;font-weight:900;font-size:14px}
+.tlhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:26px 0 10px;flex-wrap:wrap}
+.tl{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;padding:14px;background:var(--soft);border:3px solid var(--line);border-radius:20px;min-height:150px}
+.mini{width:96px;min-height:124px;background:#fffdf5;color:#1d1733;border:3px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;box-shadow:3px 3px 0 var(--line);border-top:10px solid var(--dc)}
+.mini b{font-family:'Lilita One';font-weight:400;font-size:26px;line-height:1;color:var(--dc)}
+.mini span{font-weight:900;font-size:13px;line-height:1.2;margin-top:4px;overflow-wrap:anywhere}
+.mini small{font-size:12px;opacity:.75;margin-top:auto;line-height:1.2}
+.mini.good{animation:pop .5s cubic-bezier(.3,1.6,.5,1);outline:4px solid var(--green);outline-offset:2px}
+.mini.bad{outline:4px solid var(--red);outline-offset:2px;animation:shake .5s,fall .5s 1.1s forwards}
+@keyframes shake{20%,60%{transform:translateX(-6px) rotate(-3deg)}40%,80%{transform:translateX(6px) rotate(3deg)}}
+@keyframes fall{to{transform:translateY(40px) rotate(14deg);opacity:0}}
+.slot{width:40px;min-height:124px;border:3px dashed var(--line);border-radius:12px;background:transparent;font-size:26px;font-weight:900;display:grid;place-items:center;transition:background .15s,transform .15s}
+.slot:not(:disabled):hover{background:var(--pink);color:#fff;border-style:solid;transform:scale(1.05)}
+.slot:not(:disabled){animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{50%{background:rgba(255,62,127,.2)}}
+.slot:disabled{width:6px;border:0;padding:0;min-height:0;overflow:hidden;color:transparent}
+/* win */
+.win{position:fixed;inset:0;background:rgba(20,14,40,.72);display:grid;place-items:center;z-index:30;padding:16px;overflow:hidden}
+.win .panel{max-width:560px;width:100%;text-align:center;position:relative;z-index:2;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.win h2{font-size:clamp(40px,8vw,60px);color:var(--pink)}
+.confetti{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:conf 3s linear infinite}
+@keyframes conf{to{transform:translateY(110vh) rotate(720deg)}}
+/* board */
+.deckframe{display:block;width:100%;height:calc(100vh - 100px);min-height:520px;border:3px solid var(--line);border-radius:22px;box-shadow:var(--sh);background:#15121F}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 16px}
+.col{scroll-snap-align:start;background:var(--panel);border:3px solid var(--line);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh)}
+.col h3{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:12px;color:#fff;background:var(--cc);margin:0}
+.col h3 span{font-family:Nunito;font-weight:900;font-size:15px;background:rgba(0,0,0,.2);border-radius:999px;padding:0 10px}
+.drop{display:flex;flex-direction:column;gap:10px;min-height:80px;border-radius:14px;padding:2px;transition:background .15s}
+.drop.over{background:var(--soft)}
+.idea{background:light-dark(#fff,#1d1733);border:3px solid var(--line);border-radius:14px;padding:10px 12px;border-left:10px solid var(--cc)}
+.idea h4{margin:0 0 4px;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.idea p{margin:4px 0;font-size:15px;overflow-wrap:anywhere}
+.idea .notes{font-size:14px;opacity:.75;font-style:italic}
+.src{display:inline-block;font-size:13px;font-weight:900;background:var(--soft);border-radius:8px;padding:2px 8px;margin-top:4px;overflow-wrap:anywhere}
+.acts{display:flex;gap:6px;margin-top:8px}
+.acts button{flex:1;min-height:40px;border:2px solid var(--line);border-radius:10px;background:var(--panel);font-weight:900}
+.acts button:disabled{opacity:.35}
+.add{border:3px dashed var(--line);border-radius:14px;min-height:46px;background:transparent;font-weight:900}
+.modal{position:fixed;inset:0;background:rgba(20,14,40,.6);display:grid;place-items:center;z-index:40;padding:14px}
+.sheet{width:min(560px,100%);max-height:92vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--line);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;transition:transform .3s;z-index:50;max-width:92vw}
+.toast.on{transform:translateX(-50%)}
+.prev{font-size:14px;max-height:160px;overflow:auto;padding-left:20px}
+@media(max-width:700px){.guess{grid-template-columns:1fr}.side .btn{flex:1 1 auto}.top{padding:10px 14px}.brand{font-size:26px}.tabs a{padding:8px 12px}.hero{grid-template-columns:1fr}.fan{height:230px;order:-1}.stage{grid-template-columns:1fr;justify-items:center;text-align:center}.side .row{justify-content:center}.mini{width:84px}.slot:not(:disabled){width:34px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html:not(.owner) .own{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="6" width="22" height="28" rx="5" fill="#2e6bff" stroke="currentColor" stroke-width="3" transform="rotate(-10 14 20)"/><rect x="14" y="5" width="22" height="28" rx="5" fill="#ff3e7f" stroke="currentColor" stroke-width="3" transform="rotate(8 25 19)"/><path d="M23 26V13l7-2v11" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="21" cy="26" r="2.6" fill="#fff"/><circle cx="28" cy="23" r="2.6" fill="#fff"/></svg>Hitline <small style="font:700 13px Nunito;opacity:.6">v5</small></div>
+  <nav class="tabs" aria-label="Sections"><a href="#play" data-v="play">Play</a><a href="#board" data-v="board">Board</a><a href="#deck" data-v="deck">Deck creator</a><a href="#spotify" data-v="spotify" class="own">Spotify</a></nav>
+</header>
+<main>
+<section id="v-spotify" class="view" hidden>
+  <div class="hero">
+    <div class="panel">
+      <h2>Hear the hits, guess the year</h2>
+      <p>Log in with Spotify Premium to hear full tracks right here. No Premium or no login? You can still play with 30-second preview players.</p>
+      <div class="row"><button class="btn sp" id="loginBtn">Log in with Spotify</button><button class="btn" id="skipBtn">Continue with 30-sec previews</button></div>
+      <div class="status" id="spStatus">Not logged in.</div>
+      <div class="row" id="logoutRow" hidden><button class="btn" id="logoutBtn">Log out</button></div>
+      <details id="setupBox">
+        <summary>One-time setup: connect your Spotify app</summary>
+        <ol>
+          <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> and create an app.</li>
+          <li>Add this exact Redirect URI: <code id="redir"></code> <button class="btn" id="copyRedir" style="min-height:36px;padding:4px 10px">Copy</button></li>
+          <li>Tick <b>Web API</b> and <b>Web Playback SDK</b>, then save.</li>
+          <li>Under User Management, add the Spotify email of everyone who will log in (development-mode apps only allow listed users).</li>
+          <li>Paste the app's Client ID here:</li>
+        </ol>
+        <div class="row"><input id="cid" placeholder="Client ID" autocomplete="off" style="flex:1 1 220px"><button class="btn blue" id="saveCid">Save</button></div>
+        <p class="muted">Full playback uses the Web Playback SDK, which runs in desktop Chrome, Edge, Firefox and Safari. On phones the game falls back to preview players. Spotify needs HTTPS or a loopback address such as http://127.0.0.1:8000/ for the redirect.</p>
+      </details>
+    </div>
+    <div class="fan" aria-hidden="true">
+      <div class="face back" style="transform:translateX(-95%) rotate(-14deg)"><div class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="#fff"/><circle cx="18" cy="16" r="3" fill="#fff"/></svg></div></div>
+      <div class="face front" style="transform:translateX(-5%) rotate(10deg);--dc:#2e6bff;position:absolute"><div class="big-year">1984</div><div class="t">Diggi-Loo Diggi-Ley</div><div class="a">Herreys</div></div>
+      <div class="face front" style="transform:translateX(-50%) translateY(30px) rotate(-2deg);--dc:#ff3e7f;position:absolute"><div class="big-year">1976</div><div class="t">Dancing Queen</div><div class="a">ABBA</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-play" class="view" hidden>
+  <div id="setup" class="setup">
+    <h2>New game</h2>
+    <div class="panel">
+      <h3>Players</h3>
+      <div class="row" id="pc"></div>
+      <div class="names" id="names"></div>
+    </div>
+    <div class="panel">
+      <h3>Pick a theme</h3>
+      <div class="themes" id="themes"></div>
+      <p class="muted">Years are each song's original release (single or album, whichever came first). Melodifestivalen uses the contest year.</p>
+      <div class="own">
+      <h3 style="margin-top:22px">Play a Spotify playlist</h3>
+      <p class="muted" style="margin-top:0">Log in on the Spotify tab first. Spotify only lets this app read playlists you own or collaborate on.</p>
+      <div class="row"><input id="plUrl" placeholder="https://open.spotify.com/playlist/…" autocomplete="off" style="flex:1 1 240px" aria-label="Spotify playlist link"><button class="btn blue" id="plImport">Import</button><button class="btn" id="plMine">Show my playlists</button></div>
+      <div class="row" id="plList" style="margin-top:10px"></div>
+      <p class="status" id="plStatus" hidden></p>
+      </div>
+      <p id="plSaved" style="margin:10px 0 0"></p>
+    </div>
+    <div class="panel">
+      <h3>Rules</h3>
+      <label class="tog"><input type="checkbox" id="rGuess"><span>Guess artist and title. Both right earns a <b>Hitline card ★</b> you can place anywhere on your timeline, on any of your turns.</span></label>
+      <label class="tog"><input type="checkbox" id="rStreak"><span>After a correct card, choose to <b>keep going</b> or stop. Miss later in the same turn and you lose:</span></label>
+      <select id="rRisk" style="margin-left:34px;width:calc(100% - 34px)" aria-label="What you lose on a miss"><option value="turn">the cards you won this turn</option><option value="all">your whole timeline, except the start card and Hitline cards</option></select>
+    </div>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between">
+        <label class="row" style="font-weight:900">Cards to win <select id="target" style="width:auto"><option>5</option><option>8</option><option selected>10</option><option>12</option><option>15</option></select></label>
+        <button class="btn pink" id="startBtn" style="font-size:20px;padding:12px 28px">Start game</button>
+      </div>
+      <div class="own">
+      <label class="f" for="amode">Sound</label>
+      <select id="amode">
+        <option value="preview">30-sec previews in the page (works on phones, no login needed)</option>
+        <option value="browser">Full tracks in this browser (Spotify Premium, computer only)</option>
+        <option value="app">Full tracks in your Spotify app (Spotify Premium, phones too)</option>
+      </select>
+      <div class="row" id="devRow" hidden style="margin-top:8px"><select id="dev" style="flex:1 1 200px" aria-label="Spotify device"><option value="">Any open Spotify app</option></select><button class="btn" id="devRefresh">Find devices</button></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="testSound">Test sound</button></div>
+      <p class="status" id="audioStatus"></p>
+      <div class="row"><button class="btn" id="copyDeck">Copy deck with track IDs</button><span class="muted" id="resolveInfo"></span></div>
+    </div>
+  </div>
+
+  <div id="game" hidden>
+    <div class="score" id="score"></div>
+    <div class="stage">
+      <button class="flip" id="big" aria-label="Mystery card. Tap to flip and play">
+        <div class="in">
+          <div class="face back"><div class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="#fff"/><circle cx="18" cy="16" r="3" fill="#fff"/></svg></div></div>
+          <div class="face front" id="bigFront"></div>
+        </div>
+      </button>
+      <div class="side">
+        <h3 id="turnName"></h3>
+        <div class="msg" id="msg"></div>
+        <div class="player" id="player"></div>
+        <div class="guess" id="guess" hidden><input id="gArtist" placeholder="Artist (optional)" autocomplete="off" autocapitalize="words" aria-label="Your artist guess"><input id="gTitle" placeholder="Title (optional)" autocomplete="off" autocapitalize="sentences" aria-label="Your title guess"></div>
+        <div class="row judge" id="judge" hidden></div>
+        <div class="row">
+          <button class="btn" id="replayBtn" hidden>Replay song</button>
+          <button class="btn pink" id="keepBtn" hidden>Keep going</button>
+          <button class="btn blue" id="stopBtn" hidden>Stop and keep cards</button>
+          <button class="btn pink" id="nextBtn" hidden>Next player →</button>
+          <button class="btn" id="jokerBtn" hidden></button>
+          <button class="btn" id="quitBtn">Quit game</button>
+        </div>
+      </div>
+    </div>
+    <div class="tlhead"><h3 id="tlName" style="margin:0"></h3><span class="muted" id="deckLeft"></span></div>
+    <div class="tl" id="tl"></div>
+  </div>
+</section>
+
+<section id="v-board" class="view" hidden>
+  <div class="row" style="justify-content:space-between;margin-bottom:12px">
+    <h2 style="margin:0">Theme planning board</h2>
+    <div class="row"><button class="btn" id="importBtn">Import trends</button><button class="btn pink" id="newIdea">+ New idea</button></div>
+  </div>
+  <p class="muted" id="seedNote">Sample ideas to start you off. Edit, move or delete them. Drag cards between columns, or use the arrows.</p>
+  <div class="cols" id="cols"></div>
+</section>
+<section id="v-deck" class="view" hidden>
+  <iframe class="deckframe" id="deckFrame" title="Deck creator"></iframe>
+</section>
+</main>
+
+<div class="modal" id="modal" hidden><div class="panel sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="win" id="win" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const DECKS=[
+{id:'sv-classic',name:'Swedish Classics',c:'#2e6bff',songs:`Är du kär i mej ännu Klas-Göran|Lill-Babs|1959
+Cadillac|Hep Stars|1964
+Judy min vän|Tommy Körberg|1969
+Sol, vind och vatten|Ted Gärdestad|1972
+Waterloo|ABBA|1974
+Mamma Mia|ABBA|1975
+Dancing Queen|ABBA|1976
+Oh Susie|Secret Service|1979
+The Winner Takes It All|ABBA|1980
+Sommaren är kort|Tomas Ledin|1980
+Vill ha dig|Freestyle|1981
+Staten & kapitalet|Ebba Grön|1981
+Sommartider|Gyllene Tider|1982
+Öppna landskap|Ulf Lundell|1982
+Främling|Carola|1983
+Diggi-Loo Diggi-Ley|Herreys|1984
+The Final Countdown|Europe|1986
+Papaya Coconut|Kikki Danielsson|1986
+Dansa i neon|Lena Philipsson|1987
+The Look|Roxette|1988
+Listen to Your Heart|Roxette|1988
+...och stora havet|Jakob Hellman|1989
+Jag blir hellre jagad av vargar|Orup|1989
+Joyride|Roxette|1991
+Crucified|Army of Lovers|1991
+Vem tänder stjärnorna|Eva Dahlgren|1991
+All That She Wants|Ace of Base|1992
+It's My Life|Dr. Alban|1992
+Himlen runt hörnet|Lisa Nilsson|1992
+The Sign|Ace of Base|1993
+This Is the Way|E-Type|1994
+Lovefool|The Cardigans|1996
+Om du var här|Kent|1997
+Show Me Love|Robyn|1997
+Save Tonight|Eagle-Eye Cherry|1997`},
+{id:'sv-today',name:'Swedish Hits Today',c:'#ff3e7f',songs:`Dancing On My Own|Robyn|2010
+Levels|Avicii|2011
+Save the World|Swedish House Mafia|2011
+Satan i gatan|Veronica Maggio|2011
+I Follow Rivers|Lykke Li|2011
+Don't You Worry Child|Swedish House Mafia|2012
+I Love It|Icona Pop|2012
+Euphoria|Loreen|2012
+Some Die Young|Laleh|2012
+Emmylou|First Aid Kit|2012
+Wake Me Up|Avicii|2013
+Hey Brother|Avicii|2013
+Habits (Stay High)|Tove Lo|2013
+Finders Keepers|Miriam Bryant|2013
+Younger|Seinabo Sey|2013
+Don't Wait|Mapei|2013
+The Nights|Avicii|2014
+Runaway (U & I)|Galantis|2014
+Heroes|Måns Zelmerlöw|2015
+Lush Life|Zara Larsson|2015
+Never Forget You|Zara Larsson|2015
+Talking Body|Tove Lo|2015
+Shuffla|Samir & Viktor|2015
+Ain't My Fault|Zara Larsson|2016
+No Money|Galantis|2016
+More Than You Know|Axwell /\\ Ingrosso|2017
+Say My Name|Tove Styrke|2017
+Dance You Off|Benjamin Ingrosso|2018
+Mary On A Cross|Ghost|2019
+Hold Me Closer|Cornelia Jakobs|2022
+Tattoo|Loreen|2023`},
+{id:'80s',name:'80s',c:'#ff8a00',songs:`Another One Bites the Dust|Queen|1980
+Don't Stop Believin'|Journey|1981
+Kids in America|Kim Wilde|1981
+Tainted Love|Soft Cell|1981
+Just Can't Get Enough|Depeche Mode|1981
+In the Air Tonight|Phil Collins|1981
+Africa|Toto|1982
+Billie Jean|Michael Jackson|1982
+Eye of the Tiger|Survivor|1982
+Hungry Like the Wolf|Duran Duran|1982
+Come On Eileen|Dexys Midnight Runners|1982
+Girls Just Want to Have Fun|Cyndi Lauper|1983
+Sweet Dreams (Are Made of This)|Eurythmics|1983
+Every Breath You Take|The Police|1983
+Total Eclipse of the Heart|Bonnie Tyler|1983
+Flashdance... What a Feeling|Irene Cara|1983
+True|Spandau Ballet|1983
+Karma Chameleon|Culture Club|1983
+Like a Virgin|Madonna|1984
+Purple Rain|Prince|1984
+Wake Me Up Before You Go-Go|Wham!|1984
+Born in the U.S.A.|Bruce Springsteen|1984
+Footloose|Kenny Loggins|1984
+Take On Me|a-ha|1985
+Everybody Wants to Rule the World|Tears for Fears|1985
+Don't You (Forget About Me)|Simple Minds|1985
+Running Up That Hill|Kate Bush|1985
+Livin' on a Prayer|Bon Jovi|1986
+I Wanna Dance with Somebody|Whitney Houston|1987
+Never Gonna Give You Up|Rick Astley|1987
+It's a Sin|Pet Shop Boys|1987
+Sweet Child O' Mine|Guns N' Roses|1987`},
+{id:'90s',name:'90s',c:'#16b873',songs:`Smells Like Teen Spirit|Nirvana|1991
+Losing My Religion|R.E.M.|1991
+Under the Bridge|Red Hot Chili Peppers|1991
+I Will Always Love You|Whitney Houston|1992
+Creep|Radiohead|1992
+Rhythm Is a Dancer|Snap!|1992
+What's Up?|4 Non Blondes|1992
+What Is Love|Haddaway|1993
+No Limit|2 Unlimited|1993
+Zombie|The Cranberries|1994
+Waterfalls|TLC|1994
+Wonderwall|Oasis|1995
+Gangsta's Paradise|Coolio|1995
+Fantasy|Mariah Carey|1995
+You Oughta Know|Alanis Morissette|1995
+Don't Speak|No Doubt|1995
+Wannabe|Spice Girls|1996
+Killing Me Softly with His Song|Fugees|1996
+Barbie Girl|Aqua|1997
+My Heart Will Go On|Celine Dion|1997
+Song 2|Blur|1997
+Bitter Sweet Symphony|The Verve|1997
+Truly Madly Deeply|Savage Garden|1997
+MMMBop|Hanson|1997
+You're Still the One|Shania Twain|1997
+...Baby One More Time|Britney Spears|1998
+We Like to Party! (The Vengabus)|Vengaboys|1998
+I Want It That Way|Backstreet Boys|1999
+No Scrubs|TLC|1999
+Livin' la Vida Loca|Ricky Martin|1999
+Mambo No. 5 (a Little Bit of...)|Lou Bega|1999`},
+{id:'00s',name:'2000s',c:'#8a4dff',songs:`Yellow|Coldplay|2000
+One More Time|Daft Punk|2000
+Lady (Hear Me Tonight)|Modjo|2000
+Fallin'|Alicia Keys|2001
+Lose Yourself|Eminem|2002
+Complicated|Avril Lavigne|2002
+Beautiful|Christina Aguilera|2002
+Hot in Herre|Nelly|2002
+Get Busy|Sean Paul|2002
+Crazy in Love|Beyoncé|2003
+Hey Ya!|OutKast|2003
+Seven Nation Army|The White Stripes|2003
+Mr. Brightside|The Killers|2003
+Toxic|Britney Spears|2003
+Since U Been Gone|Kelly Clarkson|2004
+Yeah!|Usher|2004
+You're Beautiful|James Blunt|2004
+Hollaback Girl|Gwen Stefani|2004
+Bad Day|Daniel Powter|2005
+Gold Digger|Kanye West|2005
+Rehab|Amy Winehouse|2006
+Crazy|Gnarls Barkley|2006
+Maneater|Nelly Furtado|2006
+Hips Don't Lie|Shakira|2006
+SexyBack|Justin Timberlake|2006
+Umbrella|Rihanna|2007
+Bleeding Love|Leona Lewis|2007
+Poker Face|Lady Gaga|2008
+Just Dance|Lady Gaga|2008
+Viva la Vida|Coldplay|2008
+Use Somebody|Kings of Leon|2008
+I Kissed a Girl|Katy Perry|2008
+I Gotta Feeling|Black Eyed Peas|2009`},
+{id:'mello',name:'Melodifestivalen',c:'#e83ad0',songs:`Judy min vän|Tommy Körberg|1969
+Waterloo|ABBA|1974
+Det blir alltid värre framåt natten|Björn Skifs|1978
+Satellit|Ted Gärdestad|1979
+Främling|Carola|1983
+Diggi-Loo Diggi-Ley|Herreys|1984
+E' de' det här du kallar kärlek?|Lasse Holm & Monica Törnell|1986
+Dansa i neon|Lena Philipsson|1987
+Fångad av en stormvind|Carola|1991
+Tusen och en natt|Charlotte Nilsson|1999
+När vindarna viskar mitt namn|Roger Pontare|2000
+Lyssna till ditt hjärta|Friends|2001
+Never Let It Go|Afro-dite|2002
+Give Me Your Love|Fame|2003
+Det gör ont|Lena Philipsson|2004
+Las Vegas|Martin Stenmarck|2005
+Evighet|Carola|2006
+The Worrying Kind|The Ark|2007
+Cara Mia|Måns Zelmerlöw|2007
+Hero|Charlotte Perrelli|2008
+La Voix|Malena Ernman|2009
+This Is My Life|Anna Bergendahl|2010
+Popular|Eric Saade|2011
+Euphoria|Loreen|2012
+Amazing|Danny Saucedo|2012
+You|Robin Stjernberg|2013
+Undo|Sanna Nielsen|2014
+Heroes|Måns Zelmerlöw|2015
+Shuffla|Samir & Viktor|2015
+If I Were Sorry|Frans|2016
+I Can't Go On|Robin Bengtsson|2017
+Dance You Off|Benjamin Ingrosso|2018
+Too Late for Love|John Lundvik|2019
+Move|The Mamas|2020
+Voices|Tusse|2021
+Hold Me Closer|Cornelia Jakobs|2022
+Tattoo|Loreen|2023
+Unforgettable|Marcus & Martinus|2024
+Bara bada bastu|KAJ|2025`},
+{id:'movies',name:'Movie Soundtracks',c:'#e8333f',songs:`Stand By Me|Ben E. King|1961
+Mrs. Robinson|Simon & Garfunkel|1968
+Stayin' Alive|Bee Gees|1977
+You're the One That I Want|John Travolta & Olivia Newton-John|1978
+9 to 5|Dolly Parton|1980
+Eye of the Tiger|Survivor|1982
+Up Where We Belong|Joe Cocker & Jennifer Warnes|1982
+Flashdance... What a Feeling|Irene Cara|1983
+Ghostbusters|Ray Parker Jr.|1984
+Footloose|Kenny Loggins|1984
+Against All Odds (Take a Look at Me Now)|Phil Collins|1984
+I Just Called to Say I Love You|Stevie Wonder|1984
+Don't You (Forget About Me)|Simple Minds|1985
+The Power of Love|Huey Lewis & The News|1985
+Say You, Say Me|Lionel Richie|1985
+Danger Zone|Kenny Loggins|1986
+Take My Breath Away|Berlin|1986
+(I've Had) The Time of My Life|Bill Medley & Jennifer Warnes|1987
+(Everything I Do) I Do It for You|Bryan Adams|1991
+I Will Always Love You|Whitney Houston|1992
+Can You Feel the Love Tonight|Elton John|1994
+Kiss from a Rose|Seal|1994
+Gangsta's Paradise|Coolio|1995
+My Heart Will Go On|Celine Dion|1997
+I Don't Want to Miss a Thing|Aerosmith|1998
+Lose Yourself|Eminem|2002
+Skyfall|Adele|2012
+Happy|Pharrell Williams|2013
+Let It Go|Idina Menzel|2013
+See You Again|Wiz Khalifa|2015
+Can't Stop the Feeling!|Justin Timberlake|2016
+Shallow|Lady Gaga & Bradley Cooper|2018
+No Time To Die|Billie Eilish|2020
+What Was I Made For?|Billie Eilish|2023`},
+{id:'onehit',name:'One-Hit Wonders',c:'#00a9bd',songs:`Spirit in the Sky|Norman Greenbaum|1969
+Kung Fu Fighting|Carl Douglas|1974
+Video Killed the Radio Star|The Buggles|1979
+My Sharona|The Knack|1979
+Funkytown|Lipps Inc.|1979
+Tainted Love|Soft Cell|1981
+Come On Eileen|Dexys Midnight Runners|1982
+The Safety Dance|Men Without Hats|1982
+99 Luftballons|Nena|1983
+Too Shy|Kajagoogoo|1983
+Don't Worry Be Happy|Bobby McFerrin|1988
+Groove Is in the Heart|Deee-Lite|1990
+I'm Too Sexy|Right Said Fred|1991
+Baby Got Back|Sir Mix-a-Lot|1992
+What's Up?|4 Non Blondes|1992
+What Is Love|Haddaway|1993
+Return of the Mack|Mark Morrison|1996
+Tubthumping|Chumbawamba|1997
+Torn|Natalie Imbruglia|1997
+Closing Time|Semisonic|1998
+Mambo No. 5 (a Little Bit of...)|Lou Bega|1999
+The Bad Touch|Bloodhound Gang|1999
+Who Let the Dogs Out|Baha Men|2000
+The Ketchup Song (Aserejé)|Las Ketchup|2002
+Dragostea Din Tei|O-Zone|2003
+Stacy's Mom|Fountains of Wayne|2003
+Axel F|Crazy Frog|2005
+Bad Day|Daniel Powter|2005
+Somebody That I Used to Know|Gotye|2011
+Gangnam Style|PSY|2012`},
+{id:'party',name:'Party Anthems',c:'#f2a100',songs:`Dancing Queen|ABBA|1976
+Y.M.C.A.|Village People|1978
+September|Earth, Wind & Fire|1978
+I Will Survive|Gloria Gaynor|1978
+Don't Stop Me Now|Queen|1978
+Don't Stop 'Til You Get Enough|Michael Jackson|1979
+Celebration|Kool & The Gang|1980
+Wake Me Up Before You Go-Go|Wham!|1984
+Livin' on a Prayer|Bon Jovi|1986
+I Wanna Dance with Somebody|Whitney Houston|1987
+Jump Around|House of Pain|1992
+Hot in Herre|Nelly|2002
+Hey Ya!|OutKast|2003
+Yeah!|Usher|2004
+Don't Stop the Music|Rihanna|2007
+Low|Flo Rida|2007
+Just Dance|Lady Gaga|2008
+I Gotta Feeling|Black Eyed Peas|2009
+TiK ToK|Kesha|2009
+Dynamite|Taio Cruz|2010
+Waka Waka (This Time for Africa)|Shakira|2010
+Party Rock Anthem|LMFAO|2011
+Give Me Everything|Pitbull|2011
+Levels|Avicii|2011
+Titanium|David Guetta|2011
+We Found Love|Rihanna|2011
+Don't You Worry Child|Swedish House Mafia|2012
+Get Lucky|Daft Punk|2013
+Uptown Funk|Mark Ronson|2014
+24K Magic|Bruno Mars|2016
+Blinding Lights|The Weeknd|2019
+Levitating|Dua Lipa|2020`},
+{id:'rock',name:'Rock Legends',c:'#3c3a52',songs:`(I Can't Get No) Satisfaction|The Rolling Stones|1965
+Light My Fire|The Doors|1967
+Hey Jude|The Beatles|1968
+All Along the Watchtower|The Jimi Hendrix Experience|1968
+Paranoid|Black Sabbath|1970
+Stairway to Heaven|Led Zeppelin|1971
+Baba O'Riley|The Who|1971
+Smoke on the Water|Deep Purple|1972
+Dream On|Aerosmith|1973
+Sweet Home Alabama|Lynyrd Skynyrd|1974
+Bohemian Rhapsody|Queen|1975
+Born to Run|Bruce Springsteen|1975
+Hotel California|Eagles|1976
+More Than a Feeling|Boston|1976
+Go Your Own Way|Fleetwood Mac|1976
+"Heroes"|David Bowie|1977
+Sultans of Swing|Dire Straits|1978
+Highway to Hell|AC/DC|1979
+Another Brick in the Wall, Pt. 2|Pink Floyd|1979
+I Was Made for Lovin' You|KISS|1979
+London Calling|The Clash|1979
+Back in Black|AC/DC|1980
+You Give Love a Bad Name|Bon Jovi|1986
+With or Without You|U2|1987
+Welcome to the Jungle|Guns N' Roses|1987
+Smells Like Teen Spirit|Nirvana|1991
+Enter Sandman|Metallica|1991
+Alive|Pearl Jam|1991
+Everlong|Foo Fighters|1997
+Scar Tissue|Red Hot Chili Peppers|1999
+Uprising|Muse|2009
+Do I Wanna Know?|Arctic Monkeys|2013`}];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const PC=['#ff3e7f','#2e6bff','#16b873','#ff8a00'];
+let toastT;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800)};
+const copy=async(txt,what)=>{try{await navigator.clipboard.writeText(txt);toast(what+' copied')}catch(e){toast('Copy was blocked by the browser')}};
+
+const IDS=store.get('sp_ids',{});
+const key=s=>s.t+'|'+s.a;
+DECKS.forEach(d=>{d.list=d.songs.trim().split('\n').map(l=>{const [t,a,y,id]=l.split('|').map(x=>(x||'').trim());return {t,a,y:+y,id:id||''}});const ys=d.list.map(s=>s.y);d.range=Math.min(...ys)+'–'+Math.max(...ys)});
+
+/* ---------- Spotify ---------- */
+const SCOPES='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state';
+const REDIRECT=location.origin+location.pathname;
+const SP={cid:store.get('sp_cid',''),tok:store.get('sp_tok',null),user:null,premium:false,device:null,player:null,err:'',playing:false};
+const rand=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a,b=>'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[b%62]).join('')};
+async function challenge(v){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));return btoa(String.fromCharCode(...new Uint8Array(d))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function login(){
+  if(!SP.cid){$('#setupBox').open=true;$('#cid').focus();toast('Add your Spotify Client ID first');return}
+  try{const v=rand(64),st=rand(16);store.set('sp_ver',v);store.set('sp_state',st);
+    const p=new URLSearchParams({response_type:'code',client_id:SP.cid,scope:SCOPES,code_challenge_method:'S256',code_challenge:await challenge(v),redirect_uri:REDIRECT,state:st});
+    location.href='https://accounts.spotify.com/authorize?'+p}catch(e){toast('Login could not start here. Open the page from your own web address.')}
+}
+async function tokenReq(body){
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});
+  if(!r.ok)throw new Error('token '+r.status);
+  const j=await r.json();SP.tok={access:j.access_token,refresh:j.refresh_token||(SP.tok&&SP.tok.refresh),exp:Date.now()+(j.expires_in-60)*1000};store.set('sp_tok',SP.tok);
+}
+async function handleCallback(){
+  const q=new URLSearchParams(location.search);
+  if(q.get('error')){toast('Spotify login cancelled');history.replaceState(null,'',REDIRECT+'#spotify');return}
+  const code=q.get('code');if(!code)return;
+  history.replaceState(null,'',REDIRECT+'#play');
+  if(q.get('state')!==store.get('sp_state','')){toast('Login check failed, please try again');return}
+  try{await tokenReq({grant_type:'authorization_code',code,redirect_uri:REDIRECT,client_id:SP.cid,code_verifier:store.get('sp_ver','')});store.set('chose',1)}catch(e){toast('Spotify login failed: '+e.message)}
+}
+async function getToken(){
+  if(!SP.tok)return null;
+  if(Date.now()>SP.tok.exp){try{await tokenReq({grant_type:'refresh_token',refresh_token:SP.tok.refresh,client_id:SP.cid})}catch(e){logout();return null}}
+  return SP.tok.access;
+}
+async function api(path,opt={}){
+  const t=await getToken();if(!t)throw new Error('not logged in');
+  const r=await fetch('https://api.spotify.com/v1'+path,{...opt,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'}});
+  if(r.status===204||r.status===202)return null;
+  if(!r.ok)throw new Error('Spotify '+r.status);
+  return r.json().catch(()=>null);
+}
+function logout(){SP.tok=null;SP.user=null;SP.premium=false;SP.device=null;try{SP.player&&SP.player.disconnect()}catch(e){}store.del('sp_tok');renderSpotify();renderAudio()}
+const isMobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));
+async function loadMe(){
+  if(!SP.tok)return;
+  try{SP.user=await api('/me');if(!isMobile)initSDK()}catch(e){SP.err=e.message}
+  renderSpotify();renderAudio();
+}
+function initSDK(){
+  if(SP.player||window.Spotify)return;
+  window.onSpotifyWebPlaybackSDKReady=()=>{
+    const p=new Spotify.Player({name:'Hitline party',getOAuthToken:cb=>getToken().then(t=>cb(t)),volume:.8});
+    p.addListener('ready',({device_id})=>{SP.device=device_id;SP.err='';renderSpotify();renderAudio()});
+    p.addListener('not_ready',()=>{SP.device=null;renderAudio()});
+    p.addListener('account_error',()=>{SP.err='Full tracks in the browser need Spotify Premium';renderSpotify();renderAudio()});
+    ['initialization_error','authentication_error','playback_error'].forEach(ev=>p.addListener(ev,({message})=>{SP.err=message;renderSpotify();renderAudio()}));
+    p.connect();SP.player=p;
+  };
+  const s=document.createElement('script');s.src='https://sdk.scdn.co/spotify-player.js';s.onerror=()=>{SP.err='The Spotify player script could not load';renderSpotify();renderAudio()};document.body.appendChild(s);
+}
+const clean=s=>s.replace(/\(.*?\)/g,'').replace(/["'!?.…]/g,' ').replace(/\s+/g,' ').trim();
+const firstArtist=a=>a.split(/ & |, | feat\.? /i)[0];
+async function resolve(song){
+  if(song.id)return song.id;
+  if(IDS[key(song)])return song.id=IDS[key(song)];
+  if(!SP.tok)return '';
+  for(const q of [`track:${clean(song.t)} artist:${clean(firstArtist(song.a))}`,`${clean(song.t)} ${clean(song.a)}`]){
+    try{const j=await api('/search?type=track&limit=5&q='+encodeURIComponent(q));const it=j&&j.tracks&&j.tracks.items||[];
+      if(it.length){const id=it[0].id;IDS[key(song)]=id;store.set('sp_ids',IDS);return song.id=id}}catch(e){return ''}
+  }
+  return '';
+}
+let resolving=false;
+async function resolveDeck(d){
+  if(!SP.tok||resolving||audioMode()==='preview')return;resolving=true;
+  const todo=d.list.filter(s=>!s.id&&!IDS[key(s)]);let done=d.list.length-todo.length;
+  const info=()=>{$('#resolveInfo').textContent=`${done}/${d.list.length} songs matched on Spotify`};info();
+  const worker=async()=>{while(todo.length){const s=todo.shift();await resolve(s);done++;info()}};
+  await Promise.all([worker(),worker()]);resolving=false;
+}
+/* 30-sec previews played in the page (Apple's public preview clips: no login, works on phones) */
+const AUD=new Audio();AUD.preload='auto';
+const SILENT='data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+AUD.setAttribute('playsinline','');
+function unlockAudio(){try{AUD.src=SILENT;const p=AUD.play();p&&p.catch(()=>{})}catch(e){}}
+const PV={};
+function jsonp(url){return new Promise((res,rej)=>{const cb='hl'+Math.random().toString(36).slice(2);const s=document.createElement('script');
+  const done=()=>{clearTimeout(t);delete window[cb];s.remove()};const t=setTimeout(()=>{done();rej(new Error('timeout'))},9000);
+  window[cb]=d=>{done();res(d)};s.onerror=()=>{done();rej(new Error('blocked'))};s.src=url+'&callback='+cb;document.head.appendChild(s)})}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+const PVERR={};
+const pick=(list,song,artistOf,titleOf,urlOf)=>{const a=norm(firstArtist(song.a)),t=norm(clean(song.t)).slice(0,8);
+  const r=list.filter(urlOf).map(x=>({x,s:(norm(artistOf(x)||'').includes(a)||a.includes(norm(artistOf(x)||'')||'#')?2:0)+(norm(titleOf(x)||'').startsWith(t)?1:0)})).sort((p,q)=>q.s-p.s);
+  return r.length&&r[0].s>=2?urlOf(r[0].x).replace(/^http:/,'https:'):''};
+async function appleSearch(term){
+  const url='https://itunes.apple.com/search?media=music&entity=song&limit=15&country=SE&term='+encodeURIComponent(term);
+  try{const r=await fetch(url);if(r.ok)return (await r.json()).results||[]}catch(e){}
+  return (await jsonp(url)).results||[];
+}
+async function deezerSearch(q){const j=await jsonp('https://api.deezer.com/search?output=jsonp&limit=15&q='+encodeURIComponent(q));return j.data||[]}
+async function previewUrl(song){
+  const k=key(song);if(PV[k])return PV[k];const log=[];
+  const t=clean(song.t),a=clean(firstArtist(song.a));
+  for(const term of [t+' '+a,t]){
+    try{const res=await appleSearch(term);const u=pick(res,song,x=>x.artistName,x=>x.trackName,x=>x.previewUrl);if(u)return PV[k]=u;log.push('Apple: '+res.length+' results, no match')}
+    catch(e){log.push('Apple: '+e.message);break}
+  }
+  for(const q of [`artist:"${a}" track:"${t}"`,t+' '+a]){
+    try{const res=await deezerSearch(q);const u=pick(res,song,x=>x.artist&&x.artist.name,x=>x.title,x=>x.preview);if(u)return PV[k]=u;log.push('Deezer: '+res.length+' results, no match')}
+    catch(e){log.push('Deezer: '+e.message);break}
+  }
+  PVERR[k]=log.join(' · ');return '';
+}
+function pvUI(state){
+  $('#player').innerHTML=`<div class="pv"><button class="btn pink" data-pv="toggle">${state==='play'?'Pause':'▶ Play'}</button><div class="bar"><i id="pvBar"></i></div><span id="pvTime" class="muted" style="white-space:nowrap">0:00</span></div><p class="muted" id="pvNote" style="margin:6px 0 0">${state==='play'?'':'Tap ▶ Play to start the sound.'}</p>`;
+}
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const pvNote=t=>{const n=$('#pvNote');if(n)n.textContent=t};
+AUD.addEventListener('timeupdate',()=>{if(AUD.src===SILENT)return;const b=$('#pvBar'),tm=$('#pvTime');if(b&&AUD.duration)b.style.width=(AUD.currentTime/AUD.duration*100)+'%';if(tm)tm.textContent=fmt(AUD.currentTime)});
+AUD.addEventListener('playing',()=>{if(AUD.src!==SILENT)pvNote('Playing. No sound? Turn up the volume and flip off the silent switch.')});
+AUD.addEventListener('ended',()=>{if(AUD.src===SILENT)return;const b=document.querySelector('[data-pv]');if(b)b.textContent='▶ Again'});
+AUD.addEventListener('error',()=>{if(AUD.src===SILENT||!AUD.src)return;pvNote('The clip could not load (error '+(AUD.error?AUD.error.code:'?')+'). Tap ▶ Play to retry.');const b=document.querySelector('[data-pv]');if(b)b.textContent='▶ Play'});
+$('#player').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;
+  if(AUD.paused||AUD.ended){if(AUD.error||AUD.readyState===0)AUD.load();if(AUD.ended)AUD.currentTime=0;
+    AUD.play().then(()=>{b.textContent='Pause'}).catch(err=>{pvNote('The phone blocked the sound ('+err.name+'). Check volume and silent mode, then tap ▶ Play again.')})}
+  else{AUD.pause();b.textContent='▶ Play'}});
+async function playPreview(song){
+  const box=$('#player');box.innerHTML='<p class="muted">Loading the preview…</p>';
+  const url=await previewUrl(song);if(!G||G.cur!==song)return true;
+  if(!url)return false;
+  AUD.src=url;AUD.load();pvUI('play');
+  try{await AUD.play()}catch(e){pvUI('tap')}
+  return true;
+}
+/* Spotify Connect: play on the player's own Spotify app */
+async function listDevices(){const j=await api('/me/player/devices');return (j&&j.devices||[]).filter(d=>d.id!==SP.device)}
+async function pickDevice(){
+  const ds=await listDevices();if(!ds.length)return null;
+  return ds.find(d=>d.id===S.dev)||ds.find(d=>d.is_active)||ds.find(d=>/smartphone/i.test(d.type))||ds[0];
+}
+async function refreshDevices(){
+  const sel=$('#dev');if(!SP.tok){toast('Log in with Spotify first');return}
+  try{const ds=await listDevices();sel.innerHTML='<option value="">Any open Spotify app</option>'+ds.map(d=>`<option value="${esc(d.id)}" ${d.id===S.dev?'selected':''}>${esc(d.name)} (${esc(d.type)})</option>`).join('');
+    toast(ds.length?`Found ${ds.length} device${ds.length>1?'s':''}`:'No Spotify app found. Open Spotify on your phone and try again.')}catch(e){toast('Could not list devices: '+e.message)}
+}
+function audioMode(){const m=S.audio||(SP.tok&&!isMobile?'browser':'preview');return (m!=='preview'&&!SP.tok)?'preview':m}
+async function playSong(song){
+  stopAudio();const box=$('#player'),mode=audioMode();
+  if(mode==='browser'&&SP.device){
+    box.innerHTML='<p class="muted">Finding the track…</p>';const id=await resolve(song);if(!G||G.cur!==song)return;
+    if(id){try{if(SP.player.activateElement)await SP.player.activateElement();
+      await api('/me/player/play?device_id='+encodeURIComponent(SP.device),{method:'PUT',body:JSON.stringify({uris:['spotify:track:'+id]})});
+      SP.playing=SP.device;box.innerHTML='<p><b>Playing the full track</b> in this browser.</p>';return}catch(e){toast('Full playback failed ('+e.message+'), using a preview')}}
+  }
+  if(mode==='app'){
+    box.innerHTML='<p class="muted">Sending the song to your Spotify app…</p>';const id=await resolve(song);if(!G||G.cur!==song)return;
+    try{const d=id&&await pickDevice();
+      if(d){await api('/me/player/play?device_id='+encodeURIComponent(d.id),{method:'PUT',body:JSON.stringify({uris:['spotify:track:'+id]})});
+        SP.playing=d.id;box.innerHTML=`<p><b>Playing on ${esc(d.name)}.</b> No peeking at the Spotify app!</p>`;return}
+      toast(id?'No Spotify app found. Open Spotify on your phone, then tap Replay.':'Song not found on Spotify, using a preview');
+    }catch(e){toast('Spotify app playback failed ('+e.message+'), using a preview')}
+  }
+  if(await playPreview(song))return;
+  const id=await resolve(song);if(!G||G.cur!==song)return;
+  const why=PVERR[key(song)]?`<br><small>(${esc(PVERR[key(song)])})</small>`:'';
+  box.innerHTML=id?`<div class="embed"><iframe title="Song preview" src="https://open.spotify.com/embed/track/${encodeURIComponent(id)}?theme=0" allow="autoplay; clipboard-write; encrypted-media" loading="lazy"></iframe><div class="mask">Press play on the right ▶</div></div>`
+    :`<p class="muted">No preview found for this card. <a href="https://open.spotify.com/search/${encodeURIComponent(song.t+' '+song.a)}" target="_blank" rel="noopener">Search Spotify</a> (this shows the title).${why}</p>`;
+}
+function stopAudio(){
+  try{AUD.pause()}catch(e){}
+  if(SP.playing){api('/me/player/pause?device_id='+encodeURIComponent(SP.playing),{method:'PUT'}).catch(()=>{})}
+  SP.playing=null;$('#player').innerHTML='';
+}
+function renderSpotify(){
+  $('#redir').textContent=REDIRECT;$('#cid').value=SP.cid;
+  let s='Not logged in. The game plays 30-second previews in the page.';
+  if(SP.tok&&!SP.user)s='Logged in, checking your account…';
+  if(SP.user)s=`Logged in as ${SP.user.display_name||SP.user.id}. `+(isMobile?'On this phone, choose "Full tracks in your Spotify app" under Sound in the game setup.':(SP.device?'Full tracks are ready in this browser.':'Starting the in-page player…'));
+  if(SP.err)s+=' ('+SP.err+')';
+  $('#spStatus').textContent=s;$('#logoutRow').hidden=!SP.tok;$('#loginBtn').hidden=!!SP.tok;
+}
+function renderAudio(){
+  const el=$('#audioStatus');if(!el)return;const m=audioMode();
+  $('#amode').value=S.audio||m;$('#devRow').hidden=m!=='app';
+  const msg={preview:'30-second clips play right in the page. Turn up the volume and check the phone\'s silent switch.',
+    browser:SP.device?'Full tracks will play in this browser.':(SP.err||'Waiting for the Spotify player… if it never starts, the game uses previews.'),
+    app:'Open the Spotify app on your phone first, then tap Find devices. The app will show the song title, so keep it out of sight.'};
+  el.textContent=(S.audio&&S.audio!=='preview'&&!SP.tok?'Log in on the Spotify tab to use full tracks. Until then: ':'')+msg[m];
+}
+
+/* ---------- Setup ---------- */
+const S=store.get('setup',{n:2,names:['Player 1','Player 2','Player 3','Player 4'],deck:'sv-classic',target:10});
+if(S.guess===undefined)S.guess=true;if(S.streak===undefined)S.streak=true;if(!S.risk)S.risk='turn';
+const saveS=()=>store.set('setup',S);
+const deckRange=d=>{const ys=d.list.map(s=>s.y);d.range=Math.min(...ys)+'–'+Math.max(...ys)};
+let CUSTOM=store.get('decks',[]);CUSTOM.forEach(d=>{deckRange(d);DECKS.push(d)});
+const saveCustom=()=>store.set('decks',CUSTOM);
+// Decks from the Deck creator (deck.html, same site): every saved deck, plus the unsaved working list.
+// A song needs title, artist and year; without a Spotify link the game finds it by search.
+// Reloaded when deck.html (open in another tab) changes them.
+function loadCreatorDecks(){
+  for(let i=DECKS.length-1;i>=0;i--)if(DECKS[i].creator)DECKS.splice(i,1);
+  const songs=d=>(d&&d.list||[]).filter(s=>s&&s.t&&s.a&&+s.y).map(s=>({t:String(s.t),a:String(s.a),y:+s.y,id:/^[A-Za-z0-9]{22}$/.test(s.id||'')?s.id:''}));
+  const add=(id,name,list)=>{if(list.length<5)return;const dk={id,name,c:'#E8478B',custom:true,creator:true,list};deckRange(dk);DECKS.push(dk)};
+  const saved=store.get('hl-decks',[])||[];
+  saved.forEach(d=>add('dc-'+d.id,String(d.name||'My deck').slice(0,40),songs(d)));
+  const cr=store.get('hl-creator',null);
+  if(cr&&!saved.some(d=>d.id===cr.deckId&&JSON.stringify(songs(d))===JSON.stringify(songs(cr))))add('dc-working',String(cr.name||'My music deck').slice(0,40)+' (unsaved)',songs(cr));
+}
+loadCreatorDecks();
+window.addEventListener('storage',e=>{if(e.key==='hl-decks'||e.key==='hl-creator'){loadCreatorDecks();try{renderSetup()}catch(_){}}});
+const curDeck=()=>DECKS.find(d=>d.id===S.deck)||DECKS[0];
+function renderSetup(){
+  $('#pc').innerHTML=[1,2,3,4].map(n=>`<button class="chip ${S.n==n?'on':''}" data-n="${n}" aria-pressed="${S.n==n}">${n}</button>`).join('');
+  $('#names').innerHTML=Array.from({length:S.n},(_,i)=>`<label><span class="dot" style="background:${PC[i]}"></span><input data-i="${i}" value="${esc(S.names[i]||'Player '+(i+1))}" maxlength="16" aria-label="Player ${i+1} name"></label>`).join('');
+  $('#themes').innerHTML=DECKS.map(d=>`<button class="theme ${S.deck==d.id?'on':''}" data-deck="${esc(d.id)}" style="--c:${d.c}" aria-pressed="${S.deck==d.id}"><b>${esc(d.name)}</b><small>${d.creator?'Your deck · ':d.custom?'Playlist · ':''}${d.list.length} songs · ${d.range}</small></button>`).join('');
+  $('#plSaved').innerHTML=CUSTOM.length?'<b>Imported playlists:</b> '+CUSTOM.map(d=>`<span class="tag">${esc(d.name)} <button data-rm="${esc(d.id)}" aria-label="Remove ${esc(d.name)}">×</button></span>`).join(' '):'';
+  $('#target').value=S.target;$('#rGuess').checked=S.guess;$('#rStreak').checked=S.streak;$('#rRisk').value=S.risk;$('#rRisk').disabled=!S.streak;
+  const d=curDeck(),have=d.list.filter(s=>s.id||IDS[key(s)]).length;
+  $('#resolveInfo').textContent=`${have}/${d.list.length} songs matched on Spotify`;
+  renderAudio();
+}
+$('#pc').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;S.n=+b.dataset.n;saveS();renderSetup()});
+$('#names').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;S.names[i]=e.target.value;saveS()});
+$('#themes').addEventListener('click',e=>{const b=e.target.closest('[data-deck]');if(!b)return;S.deck=b.dataset.deck;saveS();renderSetup();resolveDeck(curDeck())});
+$('#target').addEventListener('change',e=>{S.target=+e.target.value;saveS()});
+$('#rGuess').addEventListener('change',e=>{S.guess=e.target.checked;saveS()});
+$('#rStreak').addEventListener('change',e=>{S.streak=e.target.checked;saveS();renderSetup()});
+$('#rRisk').addEventListener('change',e=>{S.risk=e.target.value;saveS()});
+$('#copyDeck').addEventListener('click',()=>{const d=curDeck();copy(d.list.map(s=>[s.t,s.a,s.y,s.id||IDS[key(s)]||''].join('|')).join('\n'),'Deck')});
+$('#startBtn').addEventListener('click',()=>{unlockAudio();startGame()});
+$('#amode').addEventListener('change',e=>{S.audio=e.target.value;saveS();renderAudio();if(S.audio==='app')refreshDevices();resolveDeck(curDeck())});
+$('#dev').addEventListener('change',e=>{S.dev=e.target.value;saveS()});
+$('#devRefresh').addEventListener('click',refreshDevices);
+$('#testSound').addEventListener('click',async()=>{
+  const btn=$('#testSound'),el=$('#audioStatus');
+  if(btn.textContent==='Stop test'){AUD.pause();btn.textContent='Test sound';renderAudio();return}
+  unlockAudio();el.textContent='Testing sound with a 30-second clip…';
+  const song={t:'Dancing Queen',a:'ABBA'};const url=await previewUrl(song);
+  if(!url){el.textContent='Could not fetch a clip ('+(PVERR[key(song)]||'unknown error')+').';return}
+  AUD.src=url;AUD.load();
+  try{await AUD.play();el.textContent='Playing a test clip. If you hear it, sound works.';btn.textContent='Stop test'}
+  catch(err){el.textContent='The phone blocked the sound ('+err.name+'). Check the volume and silent switch, then tap Test sound again.'}
+});
+
+/* ---------- Spotify playlists ---------- */
+const plStatus=(t,keep)=>{const el=$('#plStatus');el.hidden=!t;el.textContent=t||''};
+const plId=s=>{s=(s||'').trim();const m=s.match(/playlist[/:]([A-Za-z0-9]{22})/);return m?m[1]:(/^[A-Za-z0-9]{22}$/.test(s)?s:'')};
+const DECK_COLS=['#2e6bff','#ff3e7f','#16b873','#ff8a00','#8a4dff','#00a9bd','#e8333f'];
+const NOT_OWNED='Spotify only lets this app read playlists you own or collaborate on. In Spotify, open the playlist, choose "Add to other playlist" → "New playlist", then import your copy.';
+async function earliestYear(s){
+  try{const j=await api('/search?type=track&limit=10&q='+encodeURIComponent(`track:${clean(s.t)} artist:${clean(firstArtist(s.a))}`));
+    const a=norm(firstArtist(s.a)),t=norm(clean(s.t)).slice(0,10);
+    const ys=(j&&j.tracks&&j.tracks.items||[]).filter(x=>x.artists.some(r=>norm(r.name).includes(a)||a.includes(norm(r.name)))&&norm(clean(x.name)).startsWith(t)).map(x=>+String(x.album&&x.album.release_date||'').slice(0,4)).filter(y=>y>1900);
+    return ys.length?Math.min(s.y,...ys):s.y}catch(e){return s.y}
+}
+async function importPlaylist(id){
+  if(!SP.tok){toast('Log in with Spotify first');location.hash='spotify';return}
+  plStatus('Reading the playlist…');
+  let meta;try{meta=await api('/playlists/'+id)}catch(e){plStatus(e.message.includes('404')?'Playlist not found. Check the link.':NOT_OWNED);return}
+  const out=[];let url=`/playlists/${id}/items?limit=50`,seen=new Set();
+  try{while(url){const j=await api(url);for(const it of (j&&j.items)||[]){const tr=it.item||it.track;
+      if(!tr||tr.type!=='track'||tr.is_local||!tr.album||!tr.album.release_date)continue;
+      const s={t:tr.name,a:tr.artists.slice(0,2).map(a=>a.name).join(' & '),y:+tr.album.release_date.slice(0,4),id:tr.id};
+      if(seen.has(key(s)))continue;seen.add(key(s));out.push(s)}
+    url=j&&j.next?j.next.replace('https://api.spotify.com/v1',''):null;plStatus(`Reading the playlist… ${out.length} songs`)}
+  }catch(e){plStatus(NOT_OWNED);return}
+  if(out.length<10){plStatus(out.length?`Only ${out.length} songs found. A deck needs at least 10.`:NOT_OWNED);return}
+  let done=0;const todo=out.slice();
+  const worker=async()=>{while(todo.length){const s=todo.shift();s.y=await earliestYear(s);done++;if(done%3===0||done===out.length)plStatus(`Checking original release years… ${done}/${out.length}`)}};
+  await Promise.all([worker(),worker()]);
+  out.forEach(s=>{IDS[key(s)]=s.id});store.set('sp_ids',IDS);
+  const deck={id:'pl-'+id,name:(meta&&meta.name||'My playlist').slice(0,40),c:DECK_COLS[CUSTOM.length%DECK_COLS.length],custom:true,list:out};deckRange(deck);
+  CUSTOM=CUSTOM.filter(d=>d.id!==deck.id);CUSTOM.push(deck);saveCustom();
+  const k=DECKS.findIndex(d=>d.id===deck.id);if(k>=0)DECKS.splice(k,1,deck);else DECKS.push(deck);
+  S.deck=deck.id;saveS();renderSetup();
+  plStatus(`Imported "${deck.name}": ${out.length} songs, ${deck.range}. Years are the earliest release Spotify lists, so a few may still be off.`);
+}
+$('#plImport').addEventListener('click',()=>{const id=plId($('#plUrl').value);if(!id){plStatus('Paste a Spotify playlist link, like https://open.spotify.com/playlist/…');return}importPlaylist(id)});
+$('#plMine').addEventListener('click',async()=>{
+  if(!SP.tok){toast('Log in with Spotify first');location.hash='spotify';return}
+  plStatus('Loading your playlists…');
+  try{if(!SP.user)SP.user=await api('/me');const j=await api('/me/playlists?limit=50');
+    const mine=(j&&j.items||[]).filter(p=>p&&(p.collaborative||(p.owner&&p.owner.id===SP.user.id)));
+    $('#plList').innerHTML=mine.length?mine.map(p=>`<button class="btn" data-pl="${esc(p.id)}">${esc(p.name)} <small>(${(p.items||p.tracks||{}).total??'?'})</small></button>`).join(''):'';
+    plStatus(mine.length?'Tap a playlist to import it.':'No playlists of your own found. '+NOT_OWNED)}catch(e){plStatus('Could not load your playlists: '+e.message)}
+});
+$('#plList').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(b)importPlaylist(b.dataset.pl)});
+$('#plSaved').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const id=b.dataset.rm;
+  CUSTOM=CUSTOM.filter(d=>d.id!==id);saveCustom();const k=DECKS.findIndex(d=>d.id===id);if(k>=0)DECKS.splice(k,1);if(S.deck===id)S.deck=DECKS[0].id;saveS();renderSetup()});
+
+/* ---------- Guess checking ---------- */
+const lev=(a,b)=>{const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
+const core=s=>norm(clean(s)).replace(/^the/,'');
+function similar(guess,target,parts){
+  const g=core(guess||'');if(g.length<2)return false;
+  const cands=[target,...(parts?target.split(/ & | and |, | feat\.? | x | with /i):[])].map(core).filter(Boolean);
+  return cands.some(c=>c===g||(g.length>=4&&c.includes(g)&&g.length>=c.length*.6)||lev(g,c)<=Math.max(1,Math.floor(c.length*.2)));
+}
+
+/* ---------- Game ---------- */
+let G=null;
+if(/[?&]debug/.test(location.search))window.__G=()=>G;
+const front=(html)=>{$('#bigFront').innerHTML=html};
+const realYear=(tl,i,dir)=>{for(let k=i;k>=0&&k<tl.length;k+=dir)if(!tl[k].joker)return tl[k].y;return null};
+const P0=()=>G.players[G.turn];
+function startGame(){
+  const d=curDeck();const pile=shuffle(d.list);
+  const players=Array.from({length:S.n},(_,i)=>({name:(S.names[i]||'').trim()||'Player '+(i+1),tl:[{...pile.pop(),start:true}],tokens:0}));
+  G={d,players,turn:0,draw:pile,discard:[],phase:'draw',cur:null,target:S.target,shown:'',streak:[],rules:{guess:S.guess,streak:S.streak,risk:S.risk}};
+  $('#setup').hidden=true;$('#game').hidden=false;$('#win').hidden=true;
+  $('#bigFront').style.setProperty('--dc',d.c);
+  deal();resolveDeck(d);
+}
+function deal(){
+  if(!G.draw.length){if(G.discard.length){G.draw=shuffle(G.discard);G.discard=[];toast('Reshuffled the discard pile')}else return endByDeck()}
+  G.cur=G.draw.pop();G.phase='draw';G.last=null;G.judge=null;$('#gArtist').value='';$('#gTitle').value='';renderGame();
+}
+const miniCard=c=>c.joker?`<div class="mini joker ${c.mark||''}"><b>★</b><span>Hitline card</span><small>Fits anywhere</small></div>`
+  :`<div class="mini ${c.mark||''} ${c.risk?'risk':''}" style="--dc:${G.d.c}"><b>${c.y}</b><span>${esc(c.t)}</span><small>${esc(c.a)}</small>${c.risk?'<em>at risk</em>':''}</div>`;
+function renderGame(){
+  const P=P0(),can=G.phase==='listen'||G.phase==='joker',multi=G.players.length>1;
+  $('#score').innerHTML=G.players.map((p,i)=>`<div class="pl ${i==G.turn?'on':''}" style="--c:${PC[i]}"><span>${esc(p.name)}</span><span>${p.tokens?`<span class="tok" title="Hitline cards">★${p.tokens}</span> `:''}${p.tl.length}/${G.target}</span><i style="width:${Math.min(100,p.tl.length/G.target*100)}%"></i></div>`).join('');
+  $('#turnName').textContent=(multi?P.name+"'s turn":'Your turn')+(G.streak.length?` · streak ${G.streak.length}`:'');
+  $('#tlName').textContent=(multi?P.name+"'s":'Your')+' timeline';
+  $('#deckLeft').textContent=`${G.d.name} · ${G.draw.length} cards left`;
+  const big=$('#big');big.classList.toggle('on',G.phase!=='draw'&&G.phase!=='joker');big.disabled=G.phase!=='draw';
+  if(G.phase!==G.shown){
+    if(G.phase==='listen')front('<div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><div class="big-year" style="font-size:40px">?</div><div class="t">Mystery track</div><div class="a">Which year?</div>');
+    if(G.phase==='reveal'){const c=G.cur,ok=G.last.ok;front(`<div class="pop"><div class="big-year">${c.y}</div><div class="t">${esc(c.t)}</div><div class="a">${esc(c.a)}</div><div class="badge" style="background:${ok?'var(--green)':'var(--red)'}">${ok?'Correct!':'Wrong spot'}</div></div>`)}
+    G.shown=(G.phase==='listen'||G.phase==='reveal')?G.phase:'';
+  }
+  let m='';
+  if(G.phase==='draw')m=G.streak.length?'Still your turn! Tap the card for the next song, or use a Hitline card.':'Tap the card to flip it and play the song.';
+  if(G.phase==='joker')m='Tap any + slot to place your Hitline card. It fits anywhere.';
+  if(G.phase==='listen')m=G.rules.guess?'Listen, guess artist and title if you can, then tap a + slot where the song belongs.':'Listen, then tap a + slot on the timeline where you think it belongs.';
+  if(G.phase==='reveal'&&G.last){const L=G.last;
+    m=L.ok?(L.won?`${G.cur.y} fits, and you reached ${G.target} cards!`:G.rules.streak?`${G.cur.y} fits! Keep going for more, or stop to lock in ${G.streak.length} card${G.streak.length>1?'s':''} from this turn.`:`Nice! ${G.cur.y} fits. The card stays on the timeline.`)
+      :(L.lost?`Not quite, it's from ${G.cur.y}. You lose this card and ${L.lost} more from this turn.`:`Not quite, it's from ${G.cur.y}. The card is discarded.`)}
+  $('#msg').textContent=m;
+  $('#guess').hidden=!(G.rules.guess&&G.phase==='listen');
+  const jg=$('#judge');jg.hidden=!(G.rules.guess&&G.phase==='reveal'&&G.judge);
+  if(!jg.hidden){const J=G.judge;jg.innerHTML=`<button class="jchip ${J.a?'yes':''}" data-j="a" aria-pressed="${J.a}">${J.a?'✓':'✗'} Artist</button><button class="jchip ${J.t?'yes':''}" data-j="t" aria-pressed="${J.t}">${J.t?'✓':'✗'} Title</button><span class="muted">${J.a&&J.t?'Both right: +1 Hitline card ★':'Tap to correct if someone said it out loud.'}</span>`}
+  const rev=G.phase==='reveal'&&G.last&&!G.last.won,goOn=rev&&G.last.ok&&G.rules.streak;
+  $('#replayBtn').hidden=!(G.phase==='listen'||G.phase==='reveal');
+  $('#keepBtn').hidden=!goOn;$('#stopBtn').hidden=!goOn;
+  $('#nextBtn').hidden=!(rev&&!goOn);$('#nextBtn').textContent=multi?'Next player →':'Next card →';
+  $('#jokerBtn').hidden=!(P.tokens>0&&(G.phase==='draw'||G.phase==='joker'));
+  $('#jokerBtn').textContent=G.phase==='joker'?'Cancel':`Place Hitline card ★${P.tokens}`;
+  const slot=i=>`<button class="slot" data-slot="${i}" ${can?'':'disabled tabindex="-1"'} aria-label="Place card in position ${i+1}">+</button>`;
+  $('#tl').innerHTML=P.tl.map((c,i)=>slot(i)+miniCard(c)).join('')+slot(P.tl.length);
+}
+$('#big').addEventListener('click',()=>{if(!G||G.phase!=='draw')return;unlockAudio();G.phase='listen';renderGame();playSong(G.cur);if(G.rules.guess&&!isMobile)setTimeout(()=>$('#gArtist').focus(),400)});
+$('#replayBtn').addEventListener('click',()=>{if(!G||!G.cur)return;unlockAudio();playSong(G.cur)});
+$('#jokerBtn').addEventListener('click',()=>{if(!G)return;G.phase=G.phase==='joker'?'draw':'joker';renderGame()});
+$('#judge').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b||!G.judge)return;G.judge[b.dataset.j]=!G.judge[b.dataset.j];renderGame()});
+$('#tl').addEventListener('click',e=>{
+  const b=e.target.closest('[data-slot]');if(!b||!G)return;const P=P0(),i=+b.dataset.slot;
+  if(G.phase==='joker'){
+    P.tl.splice(i,0,{joker:true,mark:'good'});P.tokens--;toast('Hitline card placed');
+    if(P.tl.length>=G.target){bank();G.phase='over';renderGame();return setTimeout(()=>showWin(P),900)}
+    G.phase='draw';return renderGame();
+  }
+  if(G.phase!=='listen')return;
+  const y=G.cur.y,prev=realYear(P.tl,i-1,-1),next=realYear(P.tl,i,1);
+  const ok=(prev===null||prev<=y)&&(next===null||y<=next);
+  if(G.rules.guess){const a=$('#gArtist').value,t=$('#gTitle').value;G.judge={a:similar(a,G.cur.a,true),t:similar(t,G.cur.t,false)}}
+  const item={...G.cur,mark:ok?'good':'bad',risk:ok&&G.rules.streak};P.tl.splice(i,0,item);
+  G.last={ok,item,P};
+  if(ok){G.streak.push(item);if(P.tl.length>=G.target){G.last.won=true;bank()}}
+  else if(G.rules.streak){
+    const lose=G.rules.risk==='all'?P.tl.filter(c=>c!==item&&!c.joker&&!c.start):G.streak.slice();
+    lose.forEach(c=>c.mark='bad');G.last.lose=lose;G.last.lost=lose.length;
+  }
+  G.phase='reveal';renderGame();
+  if(!ok)setTimeout(()=>{if(dropWrong())renderGame()},1650);
+  else if(G.last.won){G.phase='over';setTimeout(()=>{giveToken();showWin(P)},1300)}
+});
+function dropWrong(){
+  if(!G||!G.last||G.last.ok||G.last.done)return false;const {P,item}=G.last;
+  [item,...(G.last.lose||[])].forEach(c=>{const k=P.tl.indexOf(c);if(k>=0){P.tl.splice(k,1);if(!c.start)G.discard.push(c)}});
+  G.streak=[];G.last.done=true;return true;
+}
+function giveToken(){if(G.judge&&G.judge.a&&G.judge.t){P0().tokens++;toast(`${P0().name} earns a Hitline card ★`)}G.judge=null}
+function bank(){G.streak.forEach(c=>c.risk=false);G.streak=[]}
+function clearMarks(){G.players.forEach(p=>p.tl.forEach(c=>c.mark=''))}
+$('#keepBtn').addEventListener('click',()=>{if(!G||G.phase!=='reveal')return;giveToken();clearMarks();stopAudio();deal()});
+function endTurn(){if(!G||G.phase!=='reveal')return;giveToken();dropWrong();bank();clearMarks();stopAudio();G.turn=(G.turn+1)%G.players.length;deal()}
+$('#stopBtn').addEventListener('click',()=>{toast('Cards locked in');endTurn()});
+$('#nextBtn').addEventListener('click',endTurn);
+let quitArm=0;
+$('#quitBtn').addEventListener('click',e=>{
+  if(Date.now()-quitArm>3000){quitArm=Date.now();e.target.textContent='Tap again to quit';setTimeout(()=>e.target.textContent='Quit game',3000);return}
+  stopAudio();G=null;$('#game').hidden=true;$('#setup').hidden=false;renderSetup();
+});
+function endByDeck(){const best=G.players.slice().sort((a,b)=>b.tl.length-a.tl.length)[0];showWin(best,true)}
+function showWin(P,outOfCards){
+  stopAudio();if(G)G.phase='over';
+  const cols=[...PC,'#ffd23f','#fff'],ys=P.tl.filter(c=>!c.joker).map(c=>c.y);
+  const conf=Array.from({length:44},(_,i)=>`<span class="confetti" style="left:${Math.random()*100}%;background:${cols[i%cols.length]};animation-delay:${-Math.random()*3}s;animation-duration:${2.2+Math.random()*2}s"></span>`).join('');
+  clearMarks();P.tl.forEach(c=>c.risk=false);
+  $('#win').innerHTML=conf+`<div class="panel"><h2>${esc(P.name)} wins!</h2><p>${outOfCards?'The deck ran out. ':''}${P.tl.length} cards on the timeline${ys.length?`, from ${ys[0]} to ${ys[ys.length-1]}`:''}.</p><div class="tl" style="justify-content:center;max-height:40vh;overflow:auto">${P.tl.map(miniCard).join('')}</div><div class="row" style="justify-content:center;margin-top:16px"><button class="btn pink" id="againBtn" style="font-size:20px">Play again</button><button class="btn" id="setupBtn">Change theme or players</button></div></div>`;
+  $('#win').hidden=false;$('#againBtn').focus();
+}
+$('#win').addEventListener('click',e=>{
+  if(e.target.id==='againBtn'){unlockAudio();startGame()}
+  if(e.target.id==='setupBtn'){$('#win').hidden=true;G=null;$('#game').hidden=true;$('#setup').hidden=false;renderSetup()}
+});
+
+/* ---------- Board ---------- */
+const COLS=[['ideas','Ideas','#2e6bff'],['research','Researching','#ff8a00'],['progress','In Progress','#ff3e7f'],['released','Released','#16b873']];
+const uid=()=>Math.random().toString(36).slice(2,10);
+const SEED=[
+ {id:uid(),col:'ideas',title:'Svenska sommarplågor',desc:'Summer hits from Gyllene Tider to today, built for allsång nights.',source:'Summer playlists',notes:'Check which years are thin before 1980.'},
+ {id:uid(),col:'ideas',title:'Eurovision Winners',desc:'Every winner since 1956. Hard mode: years are close together.',source:'Eurovision season',notes:''},
+ {id:uid(),col:'research',title:'TikTok Revivals',desc:'Older songs that went viral again on short video apps.',source:'Trending sounds',notes:'Year = original release, not the viral year.'},
+ {id:uid(),col:'progress',title:'Svensk hiphop',desc:'From Just D to Yasin and Einár.',source:'Spotify charts',notes:'Need 30+ songs with clear release years.'},
+ {id:uid(),col:'released',title:'Melodifestivalen',desc:'Winners and favourites from 1969 to 2025.',source:'',notes:'Live in the game.'}];
+let B=store.get('board',null);const seeded=!B;if(!B)B=SEED;
+$('#seedNote').hidden=!seeded&&!store.get('seedNote',0);
+const saveB=()=>{store.set('board',B)};
+function renderBoard(){
+  $('#cols').innerHTML=COLS.map(([k,n,c],ci)=>{const items=B.filter(x=>x.col===k);return `<section class="col" style="--cc:${c}" aria-label="${n}"><h3>${n}<span>${items.length}</span></h3><div class="drop" data-col="${k}">${items.map(x=>`<article class="idea" draggable="true" data-id="${esc(x.id)}"><h4>${esc(x.title)}</h4>${x.desc?`<p>${esc(x.desc)}</p>`:''}${x.source?`<span class="src">Trend: ${esc(x.source)}</span>`:''}${x.notes?`<p class="notes">${esc(x.notes)}</p>`:''}<div class="acts"><button data-mv="-1" aria-label="Move left" ${ci===0?'disabled':''}>‹</button><button data-edit>Edit</button><button data-mv="1" aria-label="Move right" ${ci===COLS.length-1?'disabled':''}>›</button></div></article>`).join('')}</div><button class="add" data-add="${k}">+ Add idea</button></section>`}).join('');
+}
+$('#cols').addEventListener('click',e=>{
+  const add=e.target.closest('[data-add]');if(add)return openEdit(null,add.dataset.add);
+  const card=e.target.closest('.idea');if(!card)return;const x=B.find(i=>i.id===card.dataset.id);if(!x)return;
+  if(e.target.closest('[data-edit]'))return openEdit(x);
+  const mv=e.target.closest('[data-mv]');if(mv){const ci=COLS.findIndex(c=>c[0]===x.col)+(+mv.dataset.mv);if(COLS[ci]){x.col=COLS[ci][0];saveB();renderBoard();toast('Moved to '+COLS[ci][1])}}
+});
+let dragId=null;
+$('#cols').addEventListener('dragstart',e=>{const c=e.target.closest('.idea');if(!c)return;dragId=c.dataset.id;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(_){}});
+$('#cols').addEventListener('dragover',e=>{const d=e.target.closest('.drop');if(!d||!dragId)return;e.preventDefault();document.querySelectorAll('.drop.over').forEach(x=>x!==d&&x.classList.remove('over'));d.classList.add('over')});
+$('#cols').addEventListener('drop',e=>{const d=e.target.closest('.drop');if(!d||!dragId)return;e.preventDefault();const x=B.find(i=>i.id===dragId);if(x){
+  const before=e.target.closest('.idea');B=B.filter(i=>i!==x);x.col=d.dataset.col;const at=before?B.findIndex(i=>i.id===before.dataset.id):-1;at<0?B.push(x):B.splice(at,0,x);saveB();renderBoard()}dragId=null});
+$('#cols').addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.drop.over').forEach(x=>x.classList.remove('over'))});
+
+const modal=$('#modal'),sheet=$('#sheet');
+const closeModal=()=>{modal.hidden=true;sheet.innerHTML=''};
+modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-close]'))closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal()});
+const colOpts=sel=>COLS.map(([k,n])=>`<option value="${k}" ${k===sel?'selected':''}>${n}</option>`).join('');
+function openEdit(x,col){
+  const it=x||{title:'',desc:'',source:'',notes:'',col:col||'ideas'};
+  sheet.innerHTML=`<form id="ef"><h3>${x?'Edit idea':'New theme idea'}</h3>
+  <label class="f" for="ft">Title</label><input id="ft" required maxlength="80" value="${esc(it.title)}">
+  <label class="f" for="fd">Description</label><textarea id="fd">${esc(it.desc)}</textarea>
+  <label class="f" for="fs">Trend source</label><input id="fs" value="${esc(it.source)}" placeholder="Where did you spot it?">
+  <label class="f" for="fn">Notes</label><textarea id="fn" style="min-height:80px">${esc(it.notes)}</textarea>
+  <label class="f" for="fc">Column</label><select id="fc">${colOpts(it.col)}</select>
+  <div class="row" style="margin-top:16px;justify-content:space-between"><div class="row"><button class="btn pink" type="submit">Save</button><button class="btn" type="button" data-close>Cancel</button></div>${x?'<button class="btn" type="button" id="fdel" style="color:var(--red)">Delete</button>':''}</div></form>`;
+  modal.hidden=false;$('#ft').focus();
+  $('#ef').addEventListener('submit',e=>{e.preventDefault();const v={title:$('#ft').value.trim(),desc:$('#fd').value.trim(),source:$('#fs').value.trim(),notes:$('#fn').value.trim(),col:$('#fc').value};if(!v.title)return;
+    if(x)Object.assign(x,v);else B.push({id:uid(),...v});saveB();renderBoard();closeModal();toast(x?'Idea updated':'Idea added')});
+  const del=$('#fdel');if(del)del.addEventListener('click',()=>{if(del.dataset.arm){B=B.filter(i=>i!==x);saveB();renderBoard();closeModal();toast('Idea deleted')}else{del.dataset.arm=1;del.textContent='Tap again to delete'}});
+}
+function parseTrends(text,defSrc){
+  return text.split('\n').map(l=>l.replace(/^\s*(?:[-*•–]|\d+[.)])\s*/,'').trim()).filter(Boolean).map(l=>{
+    let title='',desc='',source='',notes='';
+    if(l.includes('|')){[title,desc='',source='',notes='']=l.split('|').map(s=>s.trim())}
+    else{
+      const url=l.match(/https?:\/\/\S+/);if(url){source=url[0];l=l.replace(url[0],'').trim()}
+      const par=l.match(/\((?:source:\s*)?([^()]+)\)\s*$/i);if(par&&!source){source=par[1].trim();l=l.slice(0,par.index).trim()}
+      const via=l.match(/\s(?:via|from|source:)\s+(.+)$/i);if(via&&!source){source=via[1].trim();l=l.slice(0,via.index).trim()}
+      const sp=l.match(/\s[-–—]\s|:\s/);if(sp){title=l.slice(0,sp.index);desc=l.slice(sp.index+sp[0].length)}else title=l;
+    }
+    return {title:title.trim().slice(0,80),desc:desc.trim(),source:(source||defSrc||'').trim(),notes:notes.trim()};
+  }).filter(x=>x.title);
+}
+function openImport(){
+  sheet.innerHTML=`<h3>Import trends</h3><p class="muted">Paste one idea per line. Formats that work: <code>Title - description (source)</code>, <code>Title: description via source</code>, or <code>Title | description | source | notes</code>. Bullets and numbers are stripped.</p>
+  <label class="f" for="it">Trend list</label><textarea id="it" style="min-height:150px" placeholder="K-pop crossovers - Korean hits that charted in Sweden (Spotify Charts)&#10;Y2K comeback: early-2000s pop via TikTok&#10;Disco revival | Modern disco-pop | Radio | Mix old and new"></textarea>
+  <div class="row" style="margin-top:6px"><div style="flex:1 1 200px"><label class="f" for="isrc">Default trend source</label><input id="isrc" placeholder="Used when a line has none"></div><div style="flex:1 1 160px"><label class="f" for="icol">Add to column</label><select id="icol">${colOpts('ideas')}</select></div></div>
+  <p class="f" id="icount">Nothing to import yet.</p><ul class="prev" id="iprev"></ul>
+  <div class="row"><button class="btn pink" id="igo" disabled>Import</button><button class="btn" data-close>Cancel</button></div>`;
+  modal.hidden=false;$('#it').focus();
+  const upd=()=>{const r=parseTrends($('#it').value,$('#isrc').value);$('#icount').textContent=r.length?`${r.length} idea${r.length>1?'s':''} ready`:'Nothing to import yet.';$('#iprev').innerHTML=r.slice(0,30).map(x=>`<li><b>${esc(x.title)}</b>${x.desc?' – '+esc(x.desc):''}${x.source?` <span class="src">${esc(x.source)}</span>`:''}</li>`).join('');$('#igo').disabled=!r.length};
+  $('#it').addEventListener('input',upd);$('#isrc').addEventListener('input',upd);
+  $('#igo').addEventListener('click',()=>{const col=$('#icol').value;const r=parseTrends($('#it').value,$('#isrc').value);r.forEach(x=>B.push({id:uid(),col,...x}));saveB();renderBoard();closeModal();toast(`Imported ${r.length} idea${r.length>1?'s':''}`)});
+}
+$('#importBtn').addEventListener('click',openImport);
+$('#newIdea').addEventListener('click',()=>openEdit(null,'ideas'));
+
+/* ---------- Spotify tab events ---------- */
+$('#loginBtn').addEventListener('click',login);
+$('#logoutBtn').addEventListener('click',()=>{logout();toast('Logged out')});
+$('#skipBtn').addEventListener('click',()=>{store.set('chose',1);location.hash='play'});
+$('#saveCid').addEventListener('click',()=>{SP.cid=$('#cid').value.trim();store.set('sp_cid',SP.cid);toast(SP.cid?'Client ID saved':'Client ID cleared')});
+$('#copyRedir').addEventListener('click',()=>copy(REDIRECT,'Redirect URI'));
+
+/* ---------- Owner mode ---------- */
+// Spotify login is only for the owner (Spotify's development mode allows a handful of listed users).
+// Tap the logo 5 times quickly to show or hide the Spotify tab on this device.
+function isOwner(){return document.documentElement.classList.contains('owner')}
+{let n=0,t=0;$('.brand').addEventListener('click',()=>{const now=Date.now();n=now-t<700?n+1:1;t=now;if(n<5)return;n=0;
+  const on=!isOwner();document.documentElement.classList.toggle('owner',on);store.set('hl_owner',on?1:0);
+  toast(on?'Owner mode on: the Spotify tab is unlocked':'Owner mode off');location.hash=on?'spotify':'play';route()})}
+
+/* ---------- Routing ---------- */
+function route(){
+  let v=location.hash.slice(1);if(!['play','board','deck','spotify'].includes(v)||(v==='spotify'&&!isOwner()))v=(SP.tok||store.get('chose',0)||!isOwner())?'play':'spotify';
+  ['play','board','deck','spotify'].forEach(k=>{$('#v-'+k).hidden=k!==v});
+  // Deck creator lives in this page as a tab (deck.html in a frame, same site, so saved decks are shared)
+  if(v==='deck'){const f=$('#deckFrame');if(!f.getAttribute('src'))f.src='deck.html'}
+  if(v==='play'){loadCreatorDecks();try{renderSetup()}catch(_){}}
+  document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  if(v==='board')renderBoard();
+}
+window.addEventListener('hashchange',route);
+(async()=>{
+  renderSetup();renderBoard();renderSpotify();route();
+  await handleCallback();route();
+  if(SP.tok){await loadMe();resolveDeck(curDeck())}
+})();
+}
+</script>
+</body>
+</html>

@@ -10,6 +10,7 @@
 <title>Hitline party</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<script>/* Owner mode: the Spotify login is hidden until the owner taps the logo 5 times. */try{var o=localStorage.getItem('hl_owner');if(o==='1'||(o===null&&localStorage.getItem('sp_tok')))document.documentElement.classList.add('owner')}catch(e){}</script>
 <style>
 /* VOICE: loud, friendly party game; short imperative hints.
    IDEA: a stack of chunky printed game cards on a sunny tabletop.
@@ -176,12 +177,13 @@ body.tv{zoom:1.35}
 body.tv .tabs,body.tv #pCopy,body.tv .side>p.muted{display:none}
 body.tv :focus{outline:5px solid var(--blue);outline-offset:4px}
 body.tv .pqr{width:min(300px,30vw)}
+html:not(.owner) .own{display:none!important}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="6" width="22" height="28" rx="5" fill="#2e6bff" stroke="currentColor" stroke-width="3" transform="rotate(-10 14 20)"/><rect x="14" y="5" width="22" height="28" rx="5" fill="#ff3e7f" stroke="currentColor" stroke-width="3" transform="rotate(8 25 19)"/><path d="M23 26V13l7-2v11" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="21" cy="26" r="2.6" fill="#fff"/><circle cx="28" cy="23" r="2.6" fill="#fff"/></svg>Hitline <small style="font:700 13px Nunito;opacity:.6">party</small></div>
-  <nav class="tabs" aria-label="Sections"><a href="#party" data-v="party">Party</a><a href="#deck" data-v="deck">Deck creator</a><a href="#spotify" data-v="spotify">Spotify</a></nav>
+  <nav class="tabs" aria-label="Sections"><a href="#party" data-v="party">Party</a><a href="#deck" data-v="deck">Deck creator</a><a href="#spotify" data-v="spotify" class="own">Spotify</a></nav>
 </header>
 <main>
 <section id="v-spotify" class="view" hidden>
@@ -225,7 +227,7 @@ body.tv .pqr{width:min(300px,30vw)}
         </div>
         <label class="tog"><input type="checkbox" id="pGuess"><span>Guess artist and title. Both right earns a <b>Hitline card ★</b>.</span></label>
         <label class="tog"><input type="checkbox" id="pStreak"><span>Keep going after a correct card. A miss in the same turn loses the cards won that turn.</span></label>
-        <details style="margin-top:6px"><summary>Use your own Spotify playlist as the theme</summary>
+        <details style="margin-top:6px" class="own"><summary>Use your own Spotify playlist as the theme</summary>
           <p class="muted" style="margin-top:0">Log in on the Spotify tab first. Spotify only lets this app read playlists you own or collaborate on.</p>
           <div class="row"><input id="plUrl" placeholder="https://open.spotify.com/playlist/…" autocomplete="off" style="flex:1 1 240px" aria-label="Spotify playlist link"><button class="btn blue" id="plImport">Import</button><button class="btn" id="plMine">Show my playlists</button></div>
           <div class="row" id="plList" style="margin-top:10px"></div>
@@ -2203,7 +2205,7 @@ function pRenderSetup(){
   const ps=$('#plSaved');if(ps)ps.innerHTML=CUSTOM.length?'<b>Imported playlists:</b> '+CUSTOM.map(d=>`<span class="tag">${esc(d.name)} <button data-rm="${esc(d.id)}" aria-label="Remove ${esc(d.name)}">×</button></span>`).join(' '):'';
   $('#pDeck').innerHTML=DECKS.map(d=>`<option value="${esc(d.id)}" ${d.id===S.deck?'selected':''}>${esc(d.name)} (${d.list.length})</option>`).join('');
   $('#pTarget').value=S.target;$('#pGuess').checked=S.guess!==false;$('#pStreak').checked=S.streak!==false;
-  $('#pAudio').textContent=SP.device?'Audio: full tracks on this computer via Spotify Premium.':SP.tok?'Audio: logged in. Full tracks start once the Spotify player is ready; otherwise 30-second clips.':'Audio: 30-second clips. Log in on the Spotify tab for full tracks.';
+  $('#pAudio').textContent=SP.device?'Audio: full tracks on this computer via Spotify Premium.':SP.tok?'Audio: logged in. Full tracks start once the Spotify player is ready; otherwise 30-second clips.':'Audio: 30-second clips.'+(isOwner()?' Log in on the Spotify tab for full tracks.':'');
 }
 ['pDeck','pTarget','pGuess','pStreak'].forEach(id=>$('#'+id).addEventListener('change',()=>{S.deck=$('#pDeck').value;S.target=+$('#pTarget').value;S.guess=$('#pGuess').checked;S.streak=$('#pStreak').checked;saveS();resolveDeck(curDeck())}));
 const pNet=t=>{const el=$('#pNet');el.hidden=!t;el.textContent=t||''};
@@ -2482,10 +2484,18 @@ function tvInit(){
   setInterval(()=>{const a=document.activeElement;if(!a||a===document.body||a.offsetParent===null){const f=pick();if(f)f.focus()}},700);
 }
 
+/* ---------- Owner mode ---------- */
+// Spotify login is only for the owner (Spotify's development mode allows a handful of listed users).
+// Tap the logo 5 times quickly to show or hide the Spotify tab on this device.
+function isOwner(){return document.documentElement.classList.contains('owner')}
+{let n=0,t=0;$('.brand').addEventListener('click',()=>{const now=Date.now();n=now-t<700?n+1:1;t=now;if(n<5)return;n=0;
+  const on=!isOwner();document.documentElement.classList.toggle('owner',on);store.set('hl_owner',on?1:0);
+  toast(on?'Owner mode on: the Spotify tab is unlocked':'Owner mode off');location.hash=on?'spotify':'party';route()})}
+
 /* ---------- Routing ---------- */
 function route(){
   if(PARTY_JOIN!==null)return;
-  let v=location.hash.slice(1);if(!['party','deck','spotify'].includes(v))v='party';
+  let v=location.hash.slice(1);if(!['party','deck','spotify'].includes(v)||(v==='spotify'&&!isOwner()))v='party';
   ['party','deck','spotify'].forEach(k=>{$('#v-'+k).hidden=k!==v});
   // Deck creator lives in this page as a tab (deck.html in a frame, same site, so saved decks are shared)
   if(v==='deck'){const f=$('#deckFrame');if(!f.getAttribute('src'))f.src='deck.html'}

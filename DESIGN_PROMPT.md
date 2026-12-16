@@ -12,7 +12,7 @@ Gör en sammanhållen design för hela mitt webbspel **Hitline**, ett Hitster-in
 
 ## De tre delarna som ska se ut som samma app
 
-1. **index.html, spela på en enhet:** flikarna Play, Board och Spotify. Skärmarna: inställningar (antal spelare 1–4, namn, temakort, mål, regler, ljudläge), spelet (poängtavla, stort kort som vänds, tidslinje med +-platser, gissa artist och titel), vinstskärm, idétavla (kanban med 4 kolumner) och Spotify-inloggning.
+1. **play.html (förr index.html), spela på en enhet:** flikarna Play, Board och Spotify. Skärmarna: inställningar (antal spelare 1–4, namn, temakort, mål, regler, ljudläge), spelet (poängtavla, stort kort som vänds, tidslinje med +-platser, gissa artist och titel), vinstskärm, idétavla (kanban med 4 kolumner) och Spotify-inloggning.
 2. **party.html, partyläge (Kahoot-stil):** datorn eller TV:n är värd och spelar musiken, och alla går med från mobilen med kod eller QR-kod.
    - Värdens skärmar: inställningar, lobby (stor rumskod, QR-kod, spelarlista, val av deck och mål, Start), spel (poängtavla, mysteriekort, ljudspelare, värdens knappar, tidslinje), vinst.
    - **TV-läge (10-fotsgränssnitt):** styrs med fjärrkontroll (pilar och OK), så det behöver tydliga fokuslägen och stor text.
