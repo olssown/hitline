@@ -62,7 +62,7 @@ Hitline är ett musikspel (gissa året, bygg en tidslinje) som körs helt i webb
 ## Kända begränsningar och idéer
 
 - `play.html` och `party.html` har dubblerad kod (temalistan `DECKS`, Spotify, ljud). Ett gemensamt `shared.js` vore bättre, men fråga först – `play.html` används live.
-- Designen: `index.html` (låst mörk), `play.html` och `party.html` har samma stil (Lilita One + Nunito, tjocka konturer, hårda skuggor; mörk `#1d1733` eller solrosgul `#ffd23f` efter systemets ljust/mörkt-läge). `party.html` är låst till mörkt (`data-theme="dark"`), det är det ägaren känner igen och tycker är snyggast. `deck.html` har en annan stil ("Vinyl"). En enhetlig design ska tas fram med Claude Design, se `DESIGN_PROMPT.md`.
+- Designen: `index.html` (låst mörk), `play.html` och `party.html` har samma stil (Lilita One + Nunito, tjocka konturer, hårda skuggor; mörk `#1d1733` eller solrosgul `#ffd23f` efter systemets ljust/mörkt-läge). `party.html` och `play.html` är låsta till mörkt (`data-theme="dark"`), det är det ägaren känner igen och tycker är snyggast, och loggan `img/logo.png` har vit text. `deck.html` har en annan stil ("Vinyl"). En enhetlig design ska tas fram med Claude Design, se `DESIGN_PROMPT.md`.
 - Partyläget är bara testat med låtsas-PeerJS, inte med riktiga telefoner. PeerJS gratis-broker (`0.peerjs.com`) används; på vissa mobilnät kan WebRTC strula utan TURN-server.
 - Utgivningsår i temana kommer från Claudes minne och kan innehålla enstaka fel. Melodifestivalen-teman använder tävlingsåret.
 
