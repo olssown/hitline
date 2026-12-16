@@ -1,4 +1,4 @@
-Gör en sammanhållen design för hela mitt webbspel **Hitline**, ett Hitster-inspirerat musikspel: man hör en låt, gissar året och placerar kortet rätt på sin tidslinje. Först till 10 kort vinner. Gränssnittet är på engelska.
+Gör en sammanhållen design för hela mitt webbspel **Hitline**, ett musikspel: man hör en låt, gissar året och placerar kortet rätt på sin tidslinje. Först till 10 kort vinner. Gränssnittet är på engelska.
 
 ## Utgå från den nuvarande stilen (den ska vara kvar, bara bli bättre och enhetlig)
 

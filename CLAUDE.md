@@ -1,6 +1,6 @@
 # Hitline – projektkontext för Claude Code
 
-Hitline är ett Hitster-inspirerat musikspel (gissa året, bygg en tidslinje) som körs helt i webbläsaren. Det publiceras gratis på GitHub Pages från repot `olssown/hitline`, med den egna domänen **hitline.se** (filen `CNAME`; DNS hos one.com pekar på GitHub Pages). `olssown.github.io/hitline/` skickas vidare dit. Ägaren skriver på svenska; gränssnittet i spelet är på engelska.
+Hitline är ett musikspel (gissa året, bygg en tidslinje) som körs helt i webbläsaren. Det publiceras gratis på GitHub Pages från repot `olssown/hitline`, med den egna domänen **hitline.se** (filen `CNAME`; DNS hos one.com pekar på GitHub Pages). `olssown.github.io/hitline/` skickas vidare dit. Ägaren skriver på svenska; gränssnittet i spelet är på engelska.
 
 ## Filer
 
@@ -53,9 +53,11 @@ Hitline är ett Hitster-inspirerat musikspel (gissa året, bygg en tidslinje) so
 ## Deck creator (`deck.html`)
 
 - CSV-tolkningen känner igen Exportifys kolumnnamn på alla språk Exportify har (t.ex. "Låtens namn") och faller tillbaka på kolumnernas position. Titlar som "- 2011 Remaster" städas bort.
-- Kortstorlek ställs in i mm med en decimal (standard 65). Hitster publicerar inget officiellt mått; egna Hitster-kort görs normalt 65–66 mm.
+- Kortstorlek ställs in i mm med en decimal (standard 65; 65–66 mm är vanligt för musikkortspel).
 - Funktioner som bara finns inne i Claude (`window.claude`: `db`, `sample`, `downloads`) slås av automatiskt på GitHub Pages. "Describe your deck to Claude" syns därför inte där, och deck sparas lokalt.
-- Den officiella Jumbo-Hitster-appen läser bara Hitsters egna kort. Våra QR-koder är vanliga Spotify-låtlänkar och skannas med mobilkameran eller en vanlig QR-läsare.
+- Andra kommersiella kortspels appar läser bara sina egna kort. Våra QR-koder är vanliga Spotify-låtlänkar och skannas med mobilkameran eller en vanlig QR-läsare.
+
+- **Varumärken:** nämn inte andra spels namn (t.ex. det kommersiella kortspel Hitline liknar) i koden, sidorna eller dokumentationen. Ägaren tog bort sådana omnämnanden i december 2026 för att undvika varumärkesproblem.
 
 ## Kända begränsningar och idéer
 

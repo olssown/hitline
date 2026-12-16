@@ -2,7 +2,7 @@
 
 Spela på **[hitline.se](https://hitline.se/)**.
 
-Ett Hitster-inspirerat musikspel i webbläsaren. Lyssna på låten, placera kortet rätt på tidslinjen och var först med 10 kort.
+Ett musikspel i webbläsaren. Lyssna på låten, placera kortet rätt på tidslinjen och var först med 10 kort.
 
 ## Sidor
 
