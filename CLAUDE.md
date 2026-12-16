@@ -10,6 +10,7 @@ Hitline är ett Hitster-inspirerat musikspel (gissa året, bygg en tidslinje) so
 | `play.html` | "v5": hela spelet på en enhet (teman, regler, idétavla/kanban, Spotify-inloggning). Hette `index.html` fram till december 2026. Rör inte utan att be om lov – den används live. |
 | `party.html` | Partyläge (Kahoot-stil): datorn är värd och spelar musiken, mobiler går med via kod/QR. Innehåller bara Party + Spotify-fliken. |
 | `deck.html` | Deck creator i designen "Vinyl": CSV → tryckbara kort (PDF) eller digitala kort. Sparade deck (och den osparade arbetslistan) blir teman i `party.html` och `play.html` via `loadCreatorDecks()`, som laddar om dem när deck.html ändrar dem i en annan flik. Låtar utan Spotify-länk hittas via sökning. |
+| `img/` | `logo.png` (ägarens logga "Hitline party", vit text för mörk bakgrund; används i sidhuvudet på `index.html` och `party.html`), `favicon.png` och `apple-touch-icon.png` (kortsymbolen ur loggan, länkade från alla sidor). |
 | `README.md` | Publik beskrivning av repot. |
 | `tests/` | Playwright-rökttest för partyläget med en låtsas-PeerJS. |
 
@@ -18,6 +19,7 @@ Hitline är ett Hitster-inspirerat musikspel (gissa året, bygg en tidslinje) so
 ## Teknik och regler
 
 - **Inget byggsteg.** Varje sida är en fristående HTML-fil med inline CSS och vanilla JS i ett `{ … }`-block. Behåll det så om inte ägaren ber om något annat.
+- **Ikoner:** inga emojier i gränssnittet. Landningssidan använder Lucide-ikoner (ISC) inlagda som SVG-sprite (`<symbol id="i-…">`, `<svg class="i"><use href="#i-…"/></svg>`). Inga raket-ikoner eller liknande; stilen ska kännas party men proffsig.
 - **Externa beroenden:** Google Fonts, Spotify Web Playback SDK (`sdk.scdn.co`), PeerJS `1.5.4` från unpkg (endast `party.html`), iTunes Search API och Deezer (JSONP) för 30-sekundersklipp. QR-koder ritas med inbäddad QRCode-lib (Kazuhiko Arase, MIT). PDF:en i `deck.html` byggs för hand (Helvetica-Bold/BoldOblique, WinAnsi, vektor-QR).
 - **Lagring:** allt ligger i `localStorage` på samma origin, så sidorna delar data:
   - `sp_cid`, `sp_tok`, `sp_ids` – Spotify Client ID, token, cache av låt-ID:n

@@ -2,6 +2,8 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1d1733">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -178,11 +180,13 @@ body.tv .tabs,body.tv #pCopy,body.tv .side>p.muted{display:none}
 body.tv :focus{outline:5px solid var(--blue);outline-offset:4px}
 body.tv .pqr{width:min(300px,30vw)}
 html:not(.owner) .own{display:none!important}
+.brand .logo{height:52px;width:auto;display:block;user-select:none;-webkit-user-drag:none}
+@media(max-width:700px){.brand .logo{height:42px}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="6" width="22" height="28" rx="5" fill="#2e6bff" stroke="currentColor" stroke-width="3" transform="rotate(-10 14 20)"/><rect x="14" y="5" width="22" height="28" rx="5" fill="#ff3e7f" stroke="currentColor" stroke-width="3" transform="rotate(8 25 19)"/><path d="M23 26V13l7-2v11" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="21" cy="26" r="2.6" fill="#fff"/><circle cx="28" cy="23" r="2.6" fill="#fff"/></svg>Hitline <small style="font:700 13px Nunito;opacity:.6">party</small></div>
+  <div class="brand"><img class="logo" src="img/logo.png" alt="Hitline party" width="691" height="238"></div>
   <nav class="tabs" aria-label="Sections"><a href="#party" data-v="party">Party</a><a href="#deck" data-v="deck">Deck creator</a><a href="#spotify" data-v="spotify" class="own">Spotify</a></nav>
 </header>
 <main>
