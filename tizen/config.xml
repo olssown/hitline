@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Hitline for Samsung TV (Tizen web app). A thin shell: index.html loads the live party page
-     (https://olssown.github.io/hitline/party.html?tv) so the TV always runs the latest pushed version. -->
-<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://olssown.github.io/hitline" version="1.0.0" viewmodes="maximized">
+     (https://hitline.se/party.html?tv) so the TV always runs the latest pushed version. -->
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://hitline.se" version="1.0.0" viewmodes="maximized">
     <tizen:application id="HitLnParty.Hitline" package="HitLnParty" required_version="3.0"/>
     <content src="index.html"/>
     <icon src="icon.png"/>

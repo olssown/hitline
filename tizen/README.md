@@ -1,13 +1,13 @@
 # Hitline som Samsung TV-app (Tizen)
 
-Appen är ett tunt skal: `index.html` laddar `https://olssown.github.io/hitline/party.html?tv` i helskärm.
+Appen är ett tunt skal: `index.html` laddar `https://hitline.se/party.html?tv` i helskärm.
 TV:n kör därför alltid den senaste versionen du pushat, och QR-koden pekar på rätt adress.
 
 TV-läget (`?tv`) öppnar ett rum direkt med en kod som är densamma varje gång på den TV:n,
 styrs med fjärrkontrollens pilar och OK, och Back två gånger stänger appen. Rummet sparas,
 så det kommer tillbaka om appen stängs mitt i ett spel.
 
-Testa först utan app: öppna `https://olssown.github.io/hitline/party.html?tv` i TV:ns webbläsare.
+Testa först utan app: öppna `https://hitline.se/party.html?tv` i TV:ns webbläsare.
 
 ## Installera på din Samsung-TV (utvecklarläge)
 

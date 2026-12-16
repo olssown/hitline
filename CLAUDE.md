@@ -1,6 +1,6 @@
 # Hitline – projektkontext för Claude Code
 
-Hitline är ett Hitster-inspirerat musikspel (gissa året, bygg en tidslinje) som körs helt i webbläsaren. Det publiceras gratis på GitHub Pages från repot `olssown/hitline`. Ägaren skriver på svenska; gränssnittet i spelet är på engelska.
+Hitline är ett Hitster-inspirerat musikspel (gissa året, bygg en tidslinje) som körs helt i webbläsaren. Det publiceras gratis på GitHub Pages från repot `olssown/hitline`, med den egna domänen **hitline.se** (filen `CNAME`; DNS hos one.com pekar på GitHub Pages). `olssown.github.io/hitline/` skickas vidare dit. Ägaren skriver på svenska; gränssnittet i spelet är på engelska.
 
 ## Filer
 
@@ -29,7 +29,7 @@ Hitline är ett Hitster-inspirerat musikspel (gissa året, bygg en tidslinje) so
 ## Spotify
 
 - Inloggning med OAuth PKCE. `REDIRECT = location.origin + location.pathname`, så varje sida som loggar in behöver sin egen Redirect URI i Spotify-appen:
-  `https://olssown.github.io/hitline/` och `https://olssown.github.io/hitline/party.html`.
+  `https://hitline.se/` och `https://hitline.se/party.html`. `localStorage` är per domän: data som sparats på olssown.github.io syns inte på hitline.se.
 - Appen är i **Development mode**: bara användare under User Management kan logga in, och ägaren behöver Premium.
 - Efter Spotifys ändringar i februari 2026 returneras inte längre `product` (Premium-flaggan) till sådana appar, och spellistors innehåll (`/playlists/{id}/items`, fält `items`/`item`) returneras bara för listor användaren äger eller samarbetar på.
 - Ljudlägen (`audioMode()`): `browser` = hela låtar via Web Playback SDK på datorn; `app` = Spotify Connect till användarens app; `preview` = 30-sekundersklipp från Apple, med Deezer som reserv. Mobiler i partyläget spelar inget ljud.

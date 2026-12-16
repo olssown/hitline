@@ -1,5 +1,7 @@
 # Hitline
 
+Spela på **[hitline.se](https://hitline.se/)**.
+
 Ett Hitster-inspirerat musikspel i webbläsaren. Lyssna på låten, placera kortet rätt på tidslinjen och var först med 10 kort.
 
 ## Sidor
@@ -20,11 +22,13 @@ Mobilerna behöver varken app eller Spotify-konto. Anslutningen mellan dator och
 
 ## Spotify-inställning
 
-Skapa en app på [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard), kryssa i **Web API** och **Web Playback SDK**, och lägg till dessa Redirect URIs (byt `användarnamn`):
+Skapa en app på [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard), kryssa i **Web API** och **Web Playback SDK**, och lägg till dessa Redirect URIs:
 
 ```
-https://användarnamn.github.io/hitline/
-https://användarnamn.github.io/hitline/party.html
+https://hitline.se/
+https://hitline.se/party.html
 ```
+
+Kör du en egen kopia på GitHub Pages utan egen domän blir det `https://användarnamn.github.io/hitline/` och `https://användarnamn.github.io/hitline/party.html`.
 
 Lägg till din Spotify-mejl under **User Management** och klistra in appens Client ID på fliken Spotify i spelet.
