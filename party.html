@@ -2492,7 +2492,11 @@ function tvInit(){
 // Spotify login is only for the owner (Spotify's development mode allows a handful of listed users).
 // Tap the logo 5 times quickly to show or hide the Spotify tab on this device.
 function isOwner(){return document.documentElement.classList.contains('owner')}
-{let n=0,t=0;$('.brand').addEventListener('click',()=>{const now=Date.now();n=now-t<700?n+1:1;t=now;if(n<5)return;n=0;
+// One tap on the logo goes to the start page (after a short wait, so 5 quick taps can still toggle owner mode).
+{let n=0,t=0,go=0;const B=$('.brand'),HOME=PARTY_JOIN===null&&!TV;
+  if(HOME){B.style.cursor='pointer';B.setAttribute('role','link');B.tabIndex=0;B.title='Hitline start page';B.addEventListener('keydown',e=>{if(e.key==='Enter')location.href='./'})}
+  B.addEventListener('click',()=>{const now=Date.now();n=now-t<700?n+1:1;t=now;clearTimeout(go);
+  if(n<5){if(HOME)go=setTimeout(()=>{location.href='./'},700);return}n=0;
   const on=!isOwner();document.documentElement.classList.toggle('owner',on);store.set('hl_owner',on?1:0);
   toast(on?'Owner mode on: the Spotify tab is unlocked':'Owner mode off');location.hash=on?'spotify':'party';route()})}
 
