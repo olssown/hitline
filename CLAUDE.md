@@ -23,7 +23,7 @@ Hitline är ett musikspel (gissa året, bygg en tidslinje) som körs helt i webb
 - **Externa beroenden:** Google Fonts, Spotify Web Playback SDK (`sdk.scdn.co`), PeerJS `1.5.4` från unpkg (endast `party.html`), iTunes Search API och Deezer (JSONP) för 30-sekundersklipp. QR-koder ritas med inbäddad QRCode-lib (Kazuhiko Arase, MIT). PDF:en i `deck.html` byggs för hand (Helvetica-Bold/BoldOblique, WinAnsi, vektor-QR).
 - **Lagring:** allt ligger i `localStorage` på samma origin, så sidorna delar data:
   - `sp_cid`, `sp_tok`, `sp_ids` – Spotify Client ID, token, cache av låt-ID:n
-  - `setup` – spelinställningar (tema, mål, regler, ljudläge)
+  - `setup` – spelinställningar (`decks` = valda deck i valordning, `deck` = första, `order`, mål, regler, ljudläge)
   - `decks` – spellistor importerade från Spotify
   - `hl-creator`, `hl-decks` – deck creatorns arbetslista och sparade deck
   - `party_pid`, `party_name`, `party_code` – mobilens identitet i partyläget
@@ -42,13 +42,20 @@ Hitline är ett musikspel (gissa året, bygg en tidslinje) som körs helt i webb
 
 - Värden är auktoritativ: hela spelläget (`PH`) finns i värdens flik. Mobiler skickar bara handlingar.
 - PeerJS-id för rummet: `hitline-party-<kod i gemener>`. Koden är 4 bokstäver utan I och O. Join-länk: `party.html?join=KOD`.
-- Meddelanden mobil → värd: `hello {pid,name}`, `draw`, `place {slot,artist,title}`, `keep`, `stop`, `next`, `joker`. Värd → mobil: `state` (hela publika läget, `cur` visas först vid reveal), `full`, `kicked`.
+- Meddelanden mobil → värd: `hello {pid,name}`, `draw` (i pick-läget `draw {pile}`), `place {slot,artist,title}`, `keep`, `stop`, `next`, `joker`. Värd → mobil: `state` (hela publika läget, `cur` visas först vid reveal), `full`, `kicked`.
 - Återanslutning: mobilen har ett stabilt `party_pid`; samma pid tar tillbaka samma spelare. Max 8 spelare, sena spelare får ett startkort.
 - Värden sparar hela spelläget i `localStorage` (`party_host`, i 6 timmar) vid varje `pBroadcast`. Laddas värdens flik om eller stängs den, öppnas samma rumskod igen vid nästa besök (`pOpen(0, saved)` → `pRevive`). Värden skickar `ping` var 4:e sekund; en mobil som inte hört något på 12 sekunder kopplar upp sig igen. "Close room" raderar det sparade läget. Värden får en lämna-sidan-varning mitt i en omgång.
-- Deck och mål kan väljas i lobbyn (`#lDeck`, `#lTarget`), inte bara innan rummet öppnas.
+- Deck och mål kan väljas i lobbyn (`#lDecks`, `#lTarget`), inte bara innan rummet öppnas (`#pDecks`). Sparat värdläge har `v:2`; `pMigrate()` tar hand om äldre sparade rum.
 - TV-läge `party.html?tv`: öppnar ett rum direkt med en fast kod per TV (`party_tv_code`), större UI (`body.tv`), pil/OK-navigering (`tvInit`), Back två gånger avslutar. "Close room" öppnar direkt ett nytt tomt rum med samma kod.
 - `tizen/` är Samsung TV-appen: ett skal som laddar `party.html?tv` från GitHub Pages i en iframe. Se `tizen/README.md`.
 - Regler: rätt placering behåller kortet. Med "keep going" kan man fortsätta turen, men en miss förlorar korten som vunnits under turen. Artist + titel rätt ger ett Hitline-kort (★) som kan läggas var som helst. Värden kan rätta ✓/✗, spela åt en frånvarande spelare och hoppa över tur.
+
+## Flera deck och dragordning (play.html och party.html)
+
+- Man kan välja flera deck (temarutor/chips med `aria-pressed`, minst ett). Dubbletter (`t|a`) tas bort. Varje kort bär `dk`, `c`, `dn` (deckindex, färg, namn) och visas i sitt decks färg.
+- `S.order`: `shuffle` = allt i en hög; `decks` = deck för deck i valordning, blandat inom decket, "Next up: …" när ett tar slut; `pick` = en hög per deck, spelaren väljer hög på sin tur (i partyläget på mobilen). Kasserade kort går tillbaka till sitt decks hög.
+- I `shuffle` med flera deck döljs deckfärg och -namn tills reveal, så att färgen inte avslöjar eran.
+- Dragningen animeras i 3D: kortet flyger i en båge från högen till scenen (FLIP-mätning, ~0,8 s), högarna lyfter mot muspekaren. `prefers-reduced-motion` ger bara en tonning.
 
 ## Deck creator (`deck.html`)
 

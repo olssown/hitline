@@ -173,6 +173,56 @@ ol li{margin:4px 0}
 .qbanner b{font-family:'Lilita One';font-weight:400;font-size:34px;display:block;line-height:1.05}
 #qBtns{margin:10px 0}
 @media(max-width:700px){.lobby{grid-template-columns:1fr}}
+/* deck picker: several decks + draw order */
+.flabel{font-weight:900;margin:10px 0 6px}
+.dpick .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:12px;padding:6px 6px 0 0}
+.dchip{position:relative;text-align:left;border:3px solid var(--line);border-left:12px solid var(--c);border-radius:14px;padding:8px 12px;min-height:62px;background:var(--panel);color:var(--ink);box-shadow:3px 3px 0 var(--line);display:flex;flex-direction:column;justify-content:center;gap:2px;transition:transform .12s,background .12s}
+.dchip b{font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:clamp(15px,1.5vw,18px);line-height:1.05;overflow-wrap:break-word;hyphens:auto}
+.dchip small{font-weight:700;opacity:.8;font-size:13px;line-height:1.2}
+.dchip[aria-pressed=true]{background:var(--c);color:#fff;transform:rotate(-1deg)}
+.dchip[aria-pressed=true] b{text-shadow:2px 2px 0 rgba(0,0,0,.25)}
+.dchip .ck{position:absolute;right:-9px;top:-9px;width:28px;height:28px;border-radius:50%;background:#fff;color:#1d1733;border:3px solid var(--line);display:none;place-items:center;font-weight:900;font-size:14px;line-height:1}
+.dchip .ck svg{width:16px;height:16px}
+.dchip[aria-pressed=true] .ck{display:grid}
+.dsum{margin:10px 0 0;font-weight:700}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--panel);border:3px solid var(--line);border-radius:22px;padding:4px;box-shadow:3px 3px 0 var(--line)}
+.seg button{border:0;background:none;border-radius:999px;padding:6px 14px;min-height:40px;font-weight:900}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.ohint{margin:6px 0 0}
+/* draw piles: face-down stacks on the table */
+.cardback{background:repeating-conic-gradient(from 0deg,rgba(255,255,255,0) 0 15deg,rgba(255,255,255,.2) 15deg 30deg),var(--dc,var(--pink));color:#fff;display:flex;align-items:center;justify-content:center}
+.cardback .disc{width:58%;aspect-ratio:1;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;border:4px solid #fff;flex:none}
+.cardback svg{width:46%;height:46%}
+.stage{grid-template-columns:auto auto minmax(0,1fr)}
+.tablewrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+.piles{display:flex;flex-wrap:wrap;gap:12px 14px;justify-content:center;max-width:260px}
+.piles.many{max-width:390px}.piles.many .pile{--pw:84px}
+.pile{--pw:100px;background:none;border:0;padding:4px 2px;display:flex;flex-direction:column;align-items:center;color:inherit;width:calc(var(--pw) + 22px);border-radius:14px}
+.pile .stack{position:relative;width:var(--pw);aspect-ratio:3/4;margin:0 8px 10px 0;perspective:600px}
+.pile .stack i,.pile .ptop{position:absolute;inset:0;border-radius:12px;border:3px solid var(--line)}
+.pile .stack i{background:var(--dc);transform:translate(calc(var(--k)*3px),calc(var(--k)*3px));box-shadow:2px 2px 0 var(--line)}
+.pile .stack i::after{content:'';position:absolute;inset:0;border-radius:9px;background:rgba(0,0,0,calc(var(--k)*.12))}
+.pile .ptop{transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s;box-shadow:2px 2px 0 var(--line);transform-origin:50% 80%}
+.pile.empty .stack{border:3px dashed var(--line);border-radius:12px;opacity:.5}
+.pile b{font-weight:900;font-size:15px;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.pile small{font-weight:700;font-size:13px;opacity:.8}
+.pile:disabled{cursor:default}
+.pile:disabled:not(.empty){opacity:.85}
+.pile:not(:disabled):hover .ptop,.pile:not(:disabled):focus-visible .ptop,body.tv .pile:not(:disabled):focus .ptop{transform:translateY(-9px) rotateX(calc(8deg + var(--ty,0deg))) rotateY(var(--tx,0deg)) scale(1.05);box-shadow:8px 12px 0 rgba(12,9,24,.55)}
+.pile:not(:disabled) .ptop{animation:pileGlow 1.8s ease-in-out infinite}
+@keyframes pileGlow{50%{box-shadow:0 0 0 5px rgba(255,255,255,.35),2px 2px 0 var(--line)}}
+.pile:not(:disabled):hover .ptop,.pile:not(:disabled):focus .ptop{animation:none}
+.pnext{margin:0;text-align:center}
+.flip.wait{border-radius:20px;outline:3px dashed rgba(255,244,214,.3);outline-offset:-3px}
+.flip.wait .in{visibility:hidden}
+.flip:disabled{cursor:default}
+#pBig .back.cardback{background:repeating-conic-gradient(from 0deg,rgba(255,255,255,0) 0 15deg,rgba(255,255,255,.2) 15deg 30deg),var(--dc,var(--pink))}
+.front .dkl{position:absolute;top:4px;left:8px;right:8px;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--dc,var(--blue));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flyer{position:fixed;z-index:60;pointer-events:none;border-radius:16px;will-change:transform}
+.flyer .cardback{position:absolute;inset:0;border-radius:inherit;border:3px solid var(--line)}
+.qpiles{max-width:none;margin:4px 0 10px}.qpiles .pile{--pw:92px}
+@media(max-width:700px){.stage{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.pile .ptop{transition:none}}
 .deckframe{display:block;width:100%;height:calc(100vh - 100px);min-height:520px;border:3px solid var(--line);border-radius:22px;box-shadow:var(--sh);background:#15121F}
 /* TV mode (party.html?tv): read from across the room, steered with a remote */
 body.tv{zoom:1.35}
@@ -225,8 +275,9 @@ html:not(.owner) .own{display:none!important}
       <h2>Party mode</h2>
       <div class="panel">
         <p style="margin-top:0">This computer is the host: it plays the music and shows the game. Everyone joins from their own phone with a code. No app or Spotify account needed on the phones.</p>
+        <div class="flabel" id="pDecksL">Decks <span class="muted">(pick one or more)</span></div>
+        <div class="dpick" id="pDecks" role="group" aria-labelledby="pDecksL"></div>
         <div class="names">
-          <label class="f" style="display:block">Theme<select id="pDeck"></select></label>
           <label class="f" style="display:block">Cards to win<select id="pTarget"><option>5</option><option>8</option><option selected>10</option><option>12</option><option>15</option></select></label>
         </div>
         <label class="tog"><input type="checkbox" id="pGuess"><span>Guess artist and title. Both right earns a <b>Hitline card ★</b>.</span></label>
@@ -255,8 +306,9 @@ html:not(.owner) .own{display:none!important}
         <div class="panel">
           <h3>Players <span class="muted" id="pCount"></span></h3>
           <div id="pPlayers" class="plist"></div>
+          <div class="flabel" id="lDecksL">Decks</div>
+          <div class="dpick" id="lDecks" role="group" aria-labelledby="lDecksL"></div>
           <div class="names" style="margin-top:10px">
-            <label class="f" style="display:block">Deck<select id="lDeck"></select></label>
             <label class="f" style="display:block">Cards to win<select id="lTarget"><option>5</option><option>8</option><option>10</option><option>12</option><option>15</option></select></label>
           </div>
           <div class="row" style="margin-top:14px"><button class="btn pink" id="pStart" style="font-size:20px">Start game</button><button class="btn" id="pClose">Close room</button></div>
@@ -268,9 +320,10 @@ html:not(.owner) .own{display:none!important}
       <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="muted">Room <b id="pCode2"></b> · join at <span id="pUrl2"></span></span><button class="btn" id="pEnd">End game</button></div>
       <div class="score" id="pScore"></div>
       <div class="stage">
+        <div class="tablewrap"><div class="piles" id="pPiles" role="group" aria-label="Draw piles"></div><p class="muted pnext" id="pNext"></p></div>
         <button class="flip" id="pBig" aria-label="Mystery card">
           <div class="in">
-            <div class="face back"><div class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="#fff"/><circle cx="18" cy="16" r="3" fill="#fff"/></svg></div></div>
+            <div class="face back cardback"><div class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="#fff"/><circle cx="18" cy="16" r="3" fill="#fff"/></svg></div></div>
             <div class="face front" id="pBigFront"></div>
           </div>
         </button>
@@ -307,6 +360,7 @@ html:not(.owner) .own{display:none!important}
       <div class="qbanner" id="qBanner"></div>
       <div id="qAct">
         <div class="guess" id="qGuess" hidden><input id="qArtist" placeholder="Artist (optional)" autocomplete="off" autocapitalize="words" aria-label="Your artist guess"><input id="qTitle" placeholder="Title (optional)" autocomplete="off" autocapitalize="sentences" aria-label="Your title guess"></div>
+        <div class="piles qpiles" id="qPiles" role="group" aria-label="Pick a pile" hidden></div>
         <div class="row" id="qBtns">
           <button class="btn pink" id="qDraw" hidden style="flex:1;font-size:20px">Play the next song</button>
           <button class="btn pink" id="qKeep" hidden>Keep going</button>
@@ -2116,6 +2170,52 @@ loadCreatorDecks();
 window.addEventListener('storage',e=>{if(e.key==='hl-decks'||e.key==='hl-creator'){loadCreatorDecks();if(!PH)renderSetup();else if(PH.phase==='lobby')pFillLobby()}});
 const curDeck=()=>DECKS.find(d=>d.id===S.deck)||DECKS[0];
 const renderSetup=()=>{try{pRenderSetup()}catch(e){}};
+/* ---------- Several decks + draw order (S.decks, S.order) ---------- */
+// S.decks: selected deck ids in the order they were picked; S.deck stays the first one for older code.
+const ORDERS=[['shuffle','Shuffle everything','All selected decks are mixed into one pile.'],['decks','Deck by deck','One deck at a time, in the order you picked them. Songs are shuffled inside each deck.'],['pick','Players pick the pile','Every deck is its own pile. On your turn, pick the pile to draw from.']];
+const col=c=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:'#2e6bff';
+const songKey=s=>(s.t+'|'+s.a).toLowerCase();
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const DISC='<div class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="#fff"/><circle cx="18" cy="16" r="3" fill="#fff"/></svg></div>';
+function normS(){
+  if(!Array.isArray(S.decks))S.decks=S.deck?[S.deck]:[];
+  S.decks=S.decks.filter((id,i,a)=>a.indexOf(id)===i&&DECKS.some(d=>d.id===id));
+  if(!S.decks.length)S.decks=[DECKS[0].id];
+  S.deck=S.decks[0];if(!ORDERS.some(o=>o[0]===S.order))S.order='shuffle';
+}
+const selDecks=()=>{normS();return S.decks.map(id=>DECKS.find(d=>d.id===id))};
+const resolveSel=()=>resolveDeck({list:selDecks().flatMap(d=>d.list)});
+function selSummary(){
+  const ds=selDecks(),seen=new Set();let n=0,lo=Infinity,hi=-Infinity;
+  ds.forEach(d=>d.list.forEach(s=>{const k=songKey(s);if(seen.has(k))return;seen.add(k);n++;if(s.y<lo)lo=s.y;if(s.y>hi)hi=s.y}));
+  return `${ds.length} deck${ds.length>1?'s':''} · ${n} songs`+(n?` · ${lo}–${hi}`:'');
+}
+// One picker per screen (setup and lobby). Rebuilt only when the deck list changes, otherwise updated in
+// place, so the focused chip (keyboard, TV remote) keeps its focus.
+function renderPicker(root){
+  if(!root)return;normS();
+  const sig=DECKS.map(d=>d.id+':'+d.list.length+':'+d.name).join('|');
+  if(root.dataset.sig!==sig){root.dataset.sig=sig;
+    root.innerHTML=`<div class="chips">${DECKS.map(d=>`<button type="button" class="dchip" data-deck="${esc(d.id)}" style="--c:${col(d.c)}" aria-pressed="false"><span class="ck" aria-hidden="true"></span><b>${esc(d.name)}</b><small>${d.list.length} songs · ${esc(d.range)}</small></button>`).join('')}</div>
+      <p class="dsum" aria-live="polite"></p>
+      <div class="flabel">Draw order</div><div class="seg" role="group" aria-label="Draw order">${ORDERS.map(o=>`<button type="button" data-order="${o[0]}" aria-pressed="false">${o[1]}</button>`).join('')}</div>
+      <p class="muted ohint"></p>`}
+  const num=S.order==='decks'&&S.decks.length>1;
+  root.querySelectorAll('[data-deck]').forEach(b=>{const k=S.decks.indexOf(b.dataset.deck);b.setAttribute('aria-pressed',String(k>=0));
+    const ck=b.querySelector('.ck'),v=k<0?'':num?String(k+1):CHECK;if(ck.innerHTML!==v)ck.innerHTML=v});
+  root.querySelectorAll('[data-order]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.order===S.order)));
+  root.querySelector('.dsum').textContent=selSummary();
+  root.querySelector('.ohint').textContent=(ORDERS.find(o=>o[0]===S.order)||ORDERS[0])[2]+(S.decks.length<2?' With one deck, all orders play the same.':'');
+}
+const renderPickers=()=>{renderPicker($('#pDecks'));renderPicker($('#lDecks'))};
+function pickerClick(e){
+  const b=e.target.closest('[data-deck],[data-order]');if(!b)return;normS();
+  if(b.dataset.deck){const id=b.dataset.deck,k=S.decks.indexOf(id);
+    if(k>=0){if(S.decks.length===1){toast('Keep at least one deck');return}S.decks.splice(k,1)}else S.decks.push(id)}
+  else S.order=b.dataset.order;
+  S.deck=S.decks[0];saveS();renderPickers();resolveSel();
+}
+$('#pDecks').addEventListener('click',pickerClick);$('#lDecks').addEventListener('click',pickerClick);
 
 /* ---------- Spotify playlists ---------- */
 const plStatus=(t,keep)=>{const el=$('#plStatus');el.hidden=!t;el.textContent=t||''};
@@ -2147,7 +2247,7 @@ async function importPlaylist(id){
   const deck={id:'pl-'+id,name:(meta&&meta.name||'My playlist').slice(0,40),c:DECK_COLS[CUSTOM.length%DECK_COLS.length],custom:true,list:out};deckRange(deck);
   CUSTOM=CUSTOM.filter(d=>d.id!==deck.id);CUSTOM.push(deck);saveCustom();
   const k=DECKS.findIndex(d=>d.id===deck.id);if(k>=0)DECKS.splice(k,1,deck);else DECKS.push(deck);
-  S.deck=deck.id;saveS();renderSetup();
+  normS();if(!S.decks.includes(deck.id))S.decks.push(deck.id);S.deck=S.decks[0];saveS();renderSetup();
   plStatus(`Imported "${deck.name}": ${out.length} songs, ${deck.range}. Years are the earliest release Spotify lists, so a few may still be off.`);
 }
 $('#plImport').addEventListener('click',()=>{const id=plId($('#plUrl').value);if(!id){plStatus('Paste a Spotify playlist link, like https://open.spotify.com/playlist/…');return}importPlaylist(id)});
@@ -2161,7 +2261,7 @@ $('#plMine').addEventListener('click',async()=>{
 });
 $('#plList').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(b)importPlaylist(b.dataset.pl)});
 $('#plSaved').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const id=b.dataset.rm;
-  CUSTOM=CUSTOM.filter(d=>d.id!==id);saveCustom();const k=DECKS.findIndex(d=>d.id===id);if(k>=0)DECKS.splice(k,1);if(S.deck===id)S.deck=DECKS[0].id;saveS();renderSetup()});
+  CUSTOM=CUSTOM.filter(d=>d.id!==id);saveCustom();const k=DECKS.findIndex(d=>d.id===id);if(k>=0)DECKS.splice(k,1);normS();saveS();renderSetup()});
 
 /* ---------- Guess checking ---------- */
 const lev=(a,b)=>{const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
@@ -2198,30 +2298,73 @@ const peerName=code=>'hitline-party-'+code.toLowerCase();
 function qrSvg(text){const q=new QRLib.QRCode(-1,QRLib.ECL.M);q.addData(text);q.make();const n=q.getModuleCount();let d='';
   for(let r=0;r<n;r++){let c=0;while(c<n){if(q.isDark(r,c)){let e=c;while(e<n&&q.isDark(r,e))e++;d+=`M${c} ${r}h${e-c}v1h-${e-c}z`;c=e}else c++}}
   return `<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges" role="img" aria-label="QR code to join"><rect x="-2" y="-2" width="${n+4}" height="${n+4}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
-const pub=c=>c.joker?{joker:true,mark:c.mark||''}:{y:c.y,t:c.t,a:c.a,mark:c.mark||'',risk:!!c.risk};
+const pub=c=>c.joker?{joker:true,mark:c.mark||''}:{y:c.y,t:c.t,a:c.a,c:col(c.c),mark:c.mark||'',risk:!!c.risk};
 const pMini=c=>c.joker?`<div class="mini joker ${c.mark||''}"><b>★</b><span>Hitline card</span><small>Fits anywhere</small></div>`
-  :`<div class="mini ${c.mark||''} ${c.risk?'risk':''}" style="--dc:${PH&&PH.deck?PH.deck.c:(QS&&QS.deckColor)||'#2e6bff'}"><b>${esc(c.y)}</b><span>${esc(c.t)}</span><small>${esc(c.a)}</small>${c.risk?'<em>at risk</em>':''}</div>`;
+  :`<div class="mini ${c.mark||''} ${c.risk?'risk':''}" style="--dc:${col(c.c||(QS&&QS.deckColor))}"><b>${esc(c.y)}</b><span>${esc(c.t)}</span><small>${esc(c.a)}</small>${c.risk?'<em>at risk</em>':''}</div>`;
 const slotsHTML=(tl,can,attr)=>{const s=i=>`<button class="slot" ${attr}="${i}" ${can?'':'disabled tabindex="-1"'} aria-label="Place card in position ${i+1}">+</button>`;return tl.map((c,i)=>s(i)+pMini(c)).join('')+s(tl.length)};
 
 /* ===== Host ===== */
-const PH0={peer:null,code:'',conns:{},players:[],phase:'off',turn:0,draw:[],discard:[],cur:null,streak:[],last:null,judge:null,target:10,rules:{},deck:null,winner:null};
+// Piles: PH.decks = [{id,name,c}] (the selected decks), PH.piles = [{cards}]. Shuffle mode has one pile with
+// every deck mixed in; "decks" and "pick" have one pile per deck (same index). Every card keeps its deck:
+// dk (index into PH.decks), c (colour) and dn (deck name). The top of a pile is the end of its array.
+const PH0={peer:null,code:'',conns:{},players:[],phase:'off',turn:0,piles:[],decks:[],order:'shuffle',pi:-1,discard:[],cur:null,streak:[],last:null,judge:null,target:10,rules:{},winner:null};
+function pBuild(ds,order){
+  const seen=new Set(),decks=ds.map(d=>({id:d.id,name:d.name,c:col(d.c)}));
+  const per=ds.map((d,i)=>d.list.filter(s=>{const k=songKey(s);if(seen.has(k))return false;seen.add(k);return true})
+    .map(s=>({t:s.t,a:s.a,y:s.y,id:s.id||'',dk:i,c:decks[i].c,dn:decks[i].name})));
+  return {decks,piles:order==='shuffle'?[{cards:shuffle(per.flat())}]:per.map(l=>({cards:shuffle(l)}))};
+}
+const pLeftAll=()=>PH.piles.reduce((n,p)=>n+p.cards.length,0);
+const pPileOf=c=>PH.piles[PH.order==='shuffle'?0:(c.dk|0)]||PH.piles[0];
+// The pile that is drawn from when nobody picks: shuffle = the only pile, decks = the first deck with cards left.
+const pAutoPile=()=>PH.order==='shuffle'?0:Math.max(0,PH.piles.findIndex(p=>p.cards.length));
+function pTakeRandom(){let r=Math.floor(Math.random()*pLeftAll());
+  for(const p of PH.piles){if(r<p.cards.length)return p.cards.splice(r,1)[0];r-=p.cards.length}return null}
+// Name and colour shown for pile i (a mixed pile gets the plain pink back, so its colour gives nothing away).
+function pPileMeta(i){
+  if(PH.order==='shuffle')return PH.decks.length>1?{n:'All decks',c:'#ff3e7f'}:{n:(PH.decks[0]||{}).name||'Deck',c:col((PH.decks[0]||{}).c)};
+  const d=PH.decks[i]||{};return {n:d.name||'Deck',c:col(d.c)};
+}
+const pFrontHidesDeck=()=>PH.order==='shuffle'&&PH.decks.length>1;
+const pResolveGame=()=>resolveDeck({list:PH.piles.flatMap(p=>p.cards).concat(PH.cur?[PH.cur]:[])});
 function pRenderSetup(){
   const ps=$('#plSaved');if(ps)ps.innerHTML=CUSTOM.length?'<b>Imported playlists:</b> '+CUSTOM.map(d=>`<span class="tag">${esc(d.name)} <button data-rm="${esc(d.id)}" aria-label="Remove ${esc(d.name)}">×</button></span>`).join(' '):'';
-  $('#pDeck').innerHTML=DECKS.map(d=>`<option value="${esc(d.id)}" ${d.id===S.deck?'selected':''}>${esc(d.name)} (${d.list.length})</option>`).join('');
+  renderPicker($('#pDecks'));
   $('#pTarget').value=S.target;$('#pGuess').checked=S.guess!==false;$('#pStreak').checked=S.streak!==false;
   $('#pAudio').textContent=SP.device?'Audio: full tracks on this computer via Spotify Premium.':SP.tok?'Audio: logged in. Full tracks start once the Spotify player is ready; otherwise 30-second clips.':'Audio: 30-second clips.'+(isOwner()?' Log in on the Spotify tab for full tracks.':'');
 }
-['pDeck','pTarget','pGuess','pStreak'].forEach(id=>$('#'+id).addEventListener('change',()=>{S.deck=$('#pDeck').value;S.target=+$('#pTarget').value;S.guess=$('#pGuess').checked;S.streak=$('#pStreak').checked;saveS();resolveDeck(curDeck())}));
+['pTarget','pGuess','pStreak'].forEach(id=>$('#'+id).addEventListener('change',()=>{S.target=+$('#pTarget').value;S.guess=$('#pGuess').checked;S.streak=$('#pStreak').checked;saveS()}));
 const pNet=t=>{const el=$('#pNet');el.hidden=!t;el.textContent=t||''};
 /* The whole game lives in this tab. Save it on every change so a reload, a closed tab or a
    Spotify login round trip reopens the same room; phones reconnect on their own. */
 const HOST_KEY='party_host',HOST_TTL=6*3600e3;
 function pSave(){if(!PH||!PH.code)return;
-  const d=PH.deck;
-  store.set(HOST_KEY,{t:Date.now(),code:PH.code,phase:PH.phase,turn:PH.turn,draw:PH.draw,discard:PH.discard,cur:PH.cur,target:PH.target,rules:PH.rules,winner:PH.winner,judge:PH.judge,
-    deck:d?{id:d.id,name:d.name,c:d.c,list:d.list}:null,
+  store.set(HOST_KEY,{v:2,t:Date.now(),code:PH.code,phase:PH.phase,turn:PH.turn,order:PH.order,pi:PH.pi,decks:PH.decks,piles:PH.piles.map(p=>({cards:p.cards})),
+    discard:PH.discard,cur:PH.cur,target:PH.target,rules:PH.rules,winner:PH.winner,judge:PH.judge,
     last:PH.last?{ok:PH.last.ok,lost:PH.last.lost||0,won:!!PH.last.won,done:!!PH.last.done}:null,
     players:PH.players.map(p=>({id:p.id,name:p.name,color:p.color,tl:p.tl,tokens:p.tokens}))})}
+// Saved rooms from before multi-deck (one `deck` + `draw` array) become a single shuffle pile. Anything
+// that does not look like a room is dropped (null), and the host starts fresh.
+function pMigrate(k){
+  try{
+    if(!k||typeof k!=='object'||!/^[A-Z]{4}$/.test(k.code||'')||!Array.isArray(k.players))return null;
+    const okCards=a=>Array.isArray(a)&&a.every(c=>c&&typeof c==='object');
+    if(k.v!==2){
+      const d=k.deck||{},m={id:d.id||'deck',name:String(d.name||'Deck'),c:col(d.c)};
+      const tag=c=>c&&!c.joker?{...c,dk:0,c:m.c,dn:m.name}:c;
+      const draw=Array.isArray(k.draw)?k.draw:[];
+      k={...k,v:2,order:'shuffle',pi:-1,decks:[m],piles:[{cards:draw.map(tag)}],discard:(k.discard||[]).map(tag),cur:tag(k.cur||null),
+        players:k.players.map(p=>({...p,tl:(p.tl||[]).map(tag)}))};
+      delete k.draw;delete k.deck;
+      if(k.phase==='draw'&&k.cur){k.piles[0].cards.push(k.cur);k.cur=null}// the old format took the card before it was drawn
+    }
+    if(!['shuffle','decks','pick'].includes(k.order)||!Array.isArray(k.decks)||!k.decks.length||!Array.isArray(k.piles)||!k.piles.length
+      ||!k.piles.every(p=>p&&okCards(p.cards))||!okCards(k.discard||[])||!k.players.every(p=>p&&p.id&&okCards(p.tl||[])))return null;
+    if(k.order!=='shuffle'&&k.piles.length!==k.decks.length)return null;
+    k.discard=k.discard||[];k.players.forEach(p=>{p.tl=p.tl||[];p.tokens=p.tokens|0});
+    return k;
+  }catch(e){return null}
+}
 function pRevive(k,peer){
   const R={...PH0,...k,peer,conns:{},shown:''};delete R.t;
   R.players=(k.players||[]).map(p=>({...p,conn:null,on:false}));
@@ -2238,7 +2381,7 @@ function pOpen(tries=0,keep=null,fixed=''){
   peer.on('open',()=>{
     PH=keep?pRevive(keep,peer):{...PH0,peer,code,conns:{},players:[],phase:'lobby'};pNet('');pSave();pShow();
     const iv=setInterval(()=>{if(!PH||PH.peer!==peer){clearInterval(iv);return}PH.players.forEach(p=>{if(p.conn&&p.on){try{p.conn.send({type:'ping'})}catch(e){}}})},4000);
-    if(keep){toast(`Room ${code} is back. Phones reconnect by themselves.`);if(PH.deck)resolveDeck(PH.deck);
+    if(keep){toast(`Room ${code} is back. Phones reconnect by themselves.`);if(PH.phase!=='lobby')pResolveGame();
       const L=PH.last,P=PH.players[PH.turn];
       if(PH.phase==='over'){const w=PH.players.find(p=>p.id===PH.winner);if(w)showPartyWin(w)}
       else if(PH.phase==='reveal'&&L&&P){if(!L.ok&&!L.done)setTimeout(()=>{if(pDropWrong()){pBroadcast();pShow()}},1200);else if(L.won)setTimeout(()=>{pToken();pWin(P)},800)}}});
@@ -2272,11 +2415,11 @@ function pHandle(conn,msg){
     let p=PH.players.find(x=>x.id===pid);
     if(!p){if(PH.players.length>=8){conn.send({type:'full'});return}
       p={id:pid,name,color:PC[PH.players.length%PC.length]||'#888',tl:[],tokens:0};PH.players.push(p);
-      if(PH.phase!=='lobby'&&PH.draw.length)p.tl=[{...PH.draw.pop(),start:true}]}
+      if(PH.phase!=='lobby'&&pLeftAll())p.tl=[{...pTakeRandom(),start:true}]}
     p.name=name;p.conn=conn;p.on=true;pBroadcast();pShow();return}
   const p=PH.players.find(x=>x.conn===conn);if(!p)return;
   const active=PH.players[PH.turn]===p;if(!active)return;
-  if(msg.type==='draw')pDraw();
+  if(msg.type==='draw')pDraw(msg.pile==null?undefined:Number(msg.pile));
   if(msg.type==='place')pPlace(+msg.slot,String(msg.artist||'').slice(0,80),String(msg.title||'').slice(0,120));
   if(msg.type==='keep')pKeep();
   if(msg.type==='stop'||msg.type==='next')pEndTurn();
@@ -2284,24 +2427,77 @@ function pHandle(conn,msg){
 }
 function pStart(){
   if(!PH||!PH.players.length){toast('Wait for at least one player to join');return}
-  unlockAudio();const d=curDeck();
-  PH.deck=d;PH.target=S.target;PH.rules={guess:S.guess!==false,streak:S.streak!==false};
-  PH.draw=shuffle(d.list);PH.discard=[];PH.winner=null;PH.turn=0;PH.streak=[];
-  PH.players.forEach(p=>{p.tl=[{...PH.draw.pop(),start:true}];p.tokens=0});
-  pDeal();resolveDeck(d);
+  unlockAudio();
+  const B=pBuild(selDecks(),S.order);
+  PH.decks=B.decks;PH.piles=B.piles;PH.order=S.order;PH.pi=-1;PH.cur=null;
+  PH.target=S.target;PH.rules={guess:S.guess!==false,streak:S.streak!==false};
+  PH.discard=[];PH.winner=null;PH.turn=0;PH.streak=[];
+  PH.players.forEach(p=>{const c=pTakeRandom();p.tl=c?[{...c,start:true}]:[];p.tokens=0});
+  pDeal();pResolveGame();
 }
 $('#pStart').addEventListener('click',pStart);
-// Pick the deck and goal inside the room (lobby). Same settings as the setup screen.
+// Pick the decks, draw order and goal inside the room (lobby). Same settings as the setup screen.
 function pFillLobby(){
-  const sel=$('#lDeck');if(document.activeElement!==sel){sel.innerHTML=DECKS.map(d=>`<option value="${esc(d.id)}">${esc(d.name)} (${d.list.length})</option>`).join('');sel.value=curDeck().id}
+  renderPicker($('#lDecks'));
   if(document.activeElement!==$('#lTarget'))$('#lTarget').value=S.target;
 }
-['lDeck','lTarget'].forEach(id=>$('#'+id).addEventListener('change',()=>{S.deck=$('#lDeck').value;S.target=+$('#lTarget').value;saveS();resolveDeck(curDeck());toast(`Deck: ${curDeck().name}`)}));
+$('#lTarget').addEventListener('change',()=>{S.target=+$('#lTarget').value;saveS()});
+// No card is taken until someone draws (in pick mode the player chooses the pile first).
 function pDeal(){
-  if(!PH.draw.length){if(PH.discard.length){PH.draw=shuffle(PH.discard);PH.discard=[]}else{const best=PH.players.slice().sort((a,b)=>b.tl.length-a.tl.length)[0];return pWin(best)}}
-  PH.cur=PH.draw.pop();PH.phase='draw';PH.last=null;PH.judge=null;PH.shown='';pBroadcast();pShow();
+  if(!pLeftAll()){if(PH.discard.length){
+      PH.discard.forEach(x=>{const {mark,risk,...c}=x;pPileOf(c).cards.push(c)});PH.discard=[];PH.piles.forEach(p=>{p.cards=shuffle(p.cards)})}
+    else{const best=PH.players.slice().sort((a,b)=>b.tl.length-a.tl.length)[0];return pWin(best)}}
+  PH.cur=null;PH.phase='draw';PH.last=null;PH.judge=null;PH.shown='';pBroadcast();pShow();
 }
-function pDraw(){if(!PH||PH.phase!=='draw')return;PH.phase='listen';pBroadcast();pShow();playSong(PH.cur)}
+// pi: the pile to draw from. Only used (and required) in pick mode; checked here because it comes from a phone.
+function pDraw(pi){if(!PH||PH.phase!=='draw')return;
+  let i=pAutoPile();
+  if(PH.order==='pick'){if(!Number.isInteger(pi)||!PH.piles[pi]||!PH.piles[pi].cards.length)return;i=pi}
+  const pile=PH.piles[i];if(!pile||!pile.cards.length)return;
+  if(PH.order==='decks'){if(PH.pi>=0&&PH.pi!==i)toast(`Next up: ${PH.decks[i].name}`);PH.pi=i}
+  const from=pPileRect(i),back=pPileMeta(i).c;
+  PH.cur=pile.cards.pop();PH.phase='listen';
+  PFX.fly=!!from;pBroadcast();pShow();pFlyToStage(from,back);
+  playSong(PH.cur);
+}
+/* ---------- 3D draw animation (big screen) ---------- */
+// FLIP: measure the pile's top card and the stage card, then animate a face-down copy from one to the other
+// in an arc with a little tilt and turn, and let it settle. The real stage card stays hidden until it lands,
+// then flips as before. Reduced motion: no travel, just a quick fade.
+const PFX={fly:false};
+const reduceMotion=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+function pPileRect(i){const el=document.querySelector(`#pPiles [data-pile="${i}"] .ptop`);if(!el||!el.offsetParent)return null;const r=el.getBoundingClientRect();return r.width?r:null}
+function flyCard(from,to,c,done,off){
+  let fin=false;const end=()=>{if(fin)return;fin=true;w.remove();done&&done()};
+  const w=document.createElement('div');w.className='flyer';
+  w.style.cssText=`left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px;--dc:${col(c)}`;
+  w.innerHTML=`<div class="cardback">${DISC}</div>`;
+  document.documentElement.appendChild(w);// not inside body, so the TV zoom does not move it
+  const dx=to.left+to.width/2-(from.left+from.width/2),dy=to.top+to.height/2-(from.top+from.height/2),s=to.width/from.width;
+  const lift=Math.max(50,Math.min(160,Math.hypot(dx,dy)*.3)),tz=dx>=0?1:-1;
+  const T=(x,y,z,rx,ry,rz,sc)=>`perspective(900px) translate3d(${x}px,${y}px,${z}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${sc})`;
+  const sh=(a,b)=>`${a}px ${b}px 0 rgba(12,9,24,.55)`;
+  const K=off?[
+      {transform:T(0,0,0,0,0,0,1),boxShadow:sh(2,2),opacity:1},
+      {offset:.3,transform:T(0,-22,40,14,0,-3,1.07),boxShadow:sh(10,16),opacity:1},
+      {transform:T(dx,dy,80,24,-10,tz*-12,s),boxShadow:sh(16,26),opacity:0}]
+    :[{transform:T(0,0,0,0,0,0,1),boxShadow:sh(2,2)},
+      {offset:.18,transform:T(0,-20,40,16,0,-2,1.06),boxShadow:sh(10,16),easing:'ease-out'},
+      {offset:.58,transform:T(dx*.55,dy*.55-lift,110,10,tz*-22,tz*7,1+(s-1)*.65),boxShadow:sh(22,30),easing:'ease-in-out'},
+      {offset:.84,transform:T(dx,dy+5,0,-3,0,tz*-1.5,s*1.025),boxShadow:sh(4,4),easing:'ease-out'},
+      {offset:.93,transform:T(dx,dy-2,0,1,0,.4,s*.995),boxShadow:sh(6,6)},
+      {transform:T(dx,dy,0,0,0,0,s),boxShadow:sh(6,6)}];
+  try{const a=w.animate(K,{duration:off?520:840,easing:'linear',fill:'forwards'});a.onfinish=end}catch(e){end();return}
+  setTimeout(end,off?900:1300);// in case the tab is in the background and the animation never reports back
+}
+function pFlyToStage(from,back){
+  const big=$('#pBig');const land=()=>{PFX.fly=false;big.style.visibility='';
+    if(reduceMotion()&&big.animate)try{big.animate([{opacity:0},{opacity:1}],{duration:220})}catch(e){}
+    void big.offsetWidth;requestAnimationFrame(()=>pShowBig())};
+  if(!from||reduceMotion()||!Element.prototype.animate){PFX.fly=false;land();return}
+  const to=big.getBoundingClientRect();if(!to.width){land();return}
+  big.style.visibility='hidden';flyCard(from,to,back,land);
+}
 function pPlace(i,artist,title){
   const P=PH.players[PH.turn];if(!P)return;
   if(PH.phase==='joker'){if(P.tokens<1)return;i=Math.max(0,Math.min(P.tl.length,i|0));P.tl.splice(i,0,{joker:true,mark:'good'});P.tokens--;
@@ -2327,9 +2523,32 @@ function pKeep(){if(!PH||PH.phase!=='reveal'||!PH.last||!PH.last.ok||PH.last.won
 function pEndTurn(){if(!PH||PH.phase!=='reveal'||(PH.last&&PH.last.won))return;pToken();pDropWrong();pBank();pClear();stopAudio();pAdvance();pDeal()}
 function pAdvance(){if(!PH.players.length)return;let n=0;do{PH.turn=(PH.turn+1)%PH.players.length;n++}while(!PH.players[PH.turn].on&&n<PH.players.length)}
 $('#pSkip').addEventListener('click',()=>{if(!PH||PH.phase==='over')return;if(PH.phase==='reveal')return pEndTurn();
-  if(PH.phase==='listen'){PH.draw.unshift(PH.cur)}else if(PH.cur)PH.draw.push(PH.cur);
+  if(PH.phase==='listen'&&PH.cur){pPileOf(PH.cur).cards.unshift(PH.cur);PH.cur=null}// back under its own pile
   pDropWrong();pBank();PH.players.forEach(p=>p.tl.forEach(c=>{c.risk=false}));pClear();stopAudio();pAdvance();pDeal()});
 $('#pHostDraw').addEventListener('click',()=>{unlockAudio();pDraw()});
+// The host can draw from a pile on the big screen too (in pick mode: for a player who is away).
+$('#pPiles').addEventListener('click',e=>{const b=e.target.closest('[data-pile]');if(!b||b.disabled||!PH||PH.phase!=='draw')return;unlockAudio();pDraw(+b.dataset.pile)});
+// Pointer devices: the top card of a pile tilts a little toward the pointer.
+function pileTilt(root){
+  root.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest('.pile');if(!b||b.disabled)return;const r=b.getBoundingClientRect();
+    b.style.setProperty('--tx',((e.clientX-r.left)/r.width-.5)*16+'deg');b.style.setProperty('--ty',(.5-(e.clientY-r.top)/r.height)*12+'deg')});
+  root.addEventListener('pointerout',e=>{const b=e.target.closest('.pile');if(b&&!b.contains(e.relatedTarget)){b.style.removeProperty('--tx');b.style.removeProperty('--ty')}});
+}
+pileTilt($('#pPiles'));pileTilt($('#qPiles'));
+// A pile: face-down top card with up to three layers under it that thin out as the pile empties.
+function pileHTML(m,left,i,can){
+  const L=left>=20?3:left>=8?2:left>=2?1:0,on=can&&left>0;
+  return `<button type="button" class="pile${left?'':' empty'}" data-pile="${i}" style="--dc:${col(m.c)}" ${on?'':'disabled'} aria-label="${esc(m.n)}: ${left?left+' cards left':'empty'}${on?'. Draw from this pile':''}">`
+    +`<span class="stack" aria-hidden="true">${Array.from({length:L},(_,k)=>`<i style="--k:${L-k}"></i>`).join('')}${left?`<span class="ptop cardback">${DISC}</span>`:''}</span>`
+    +`<b>${esc(m.n)}</b><small>${left?left+' left':'Empty'}</small></button>`;
+}
+// Replace a pile row only when something changed, and give focus back to the same pile (TV remote).
+function setPiles(root,html,many){
+  root.classList.toggle('many',!!many);if(root.dataset.sig===html)return;
+  const f=document.activeElement,fi=f&&root.contains(f)?f.dataset.pile:null;
+  root.innerHTML=html;root.dataset.sig=html;
+  if(fi!=null){const n=root.querySelector(`[data-pile="${fi}"]:not(:disabled)`)||root.querySelector('.pile:not(:disabled)');if(n)n.focus()}
+}
 $('#pHostNext').addEventListener('click',()=>{if(PH.phase==='reveal'&&PH.last&&PH.last.ok&&PH.rules.streak)pEndTurn();else pEndTurn()});
 $('#pReplay').addEventListener('click',()=>{if(PH&&PH.cur){unlockAudio();playSong(PH.cur)}});
 $('#pBig').addEventListener('click',()=>{if(PH&&PH.phase==='draw'){unlockAudio();pDraw()}});
@@ -2348,13 +2567,21 @@ $('#win').addEventListener('click',e=>{if(!PH)return;
 function pState(forId){
   const showCur=PH.phase==='reveal'||PH.phase==='over';
   return {type:'state',code:PH.code,phase:PH.phase,me:forId,turn:PH.players[PH.turn]?PH.players[PH.turn].id:null,target:PH.target,rules:PH.rules,
-    deckName:PH.deck?PH.deck.name:'',deckColor:PH.deck?PH.deck.c:'#2e6bff',left:PH.draw.length,winner:PH.winner,streak:PH.streak.length,
+    deckName:PH.decks.map(d=>d.name).join(', '),deckColor:col((PH.decks[0]||{}).c),left:pLeftAll(),winner:PH.winner,streak:PH.streak.length,
+    order:PH.order,piles:PH.piles.map((p,i)=>{const m=pPileMeta(i);return {n:m.n,c:m.c,left:p.cards.length}}),
     cur:showCur&&PH.cur?{y:PH.cur.y,t:PH.cur.t,a:PH.cur.a}:null,
     last:PH.last?{ok:PH.last.ok,lost:PH.last.lost||0,won:!!PH.last.won}:null,
     judge:PH.judge?{a:PH.judge.a,t:PH.judge.t}:null,
     players:PH.players.map(p=>({id:p.id,name:p.name,color:p.color,on:!!p.on,tokens:p.tokens,tl:p.tl.map(pub)}))};
 }
 function pBroadcast(){if(!PH)return;PH.players.forEach(p=>{if(p.conn&&p.on){try{p.conn.send(pState(p.id))}catch(e){}}});pSave()}
+// The stage card: an empty spot while waiting for a draw, face down while a drawn card is still flying in,
+// then flipped to its front.
+function pShowBig(){if(!PH)return;
+  const big=$('#pBig'),ph=PH.phase,wait=ph==='draw'||ph==='joker'||(ph==='over'&&!PH.cur);
+  big.classList.toggle('wait',wait);big.classList.toggle('on',!wait&&!PFX.fly&&(ph==='listen'||ph==='reveal'||ph==='over'));
+  big.disabled=true;big.setAttribute('aria-label',wait?'The drawn card lands here':'Mystery card');
+}
 function pShow(){
   const room=!!PH;$('#pSetup').hidden=room;$('#pLobby').hidden=!room||PH.phase!=='lobby';$('#pGame').hidden=!room||PH.phase==='lobby';
   if(!room){pRenderSetup();return}
@@ -2368,16 +2595,25 @@ function pShow(){
   const P=PH.players[PH.turn]||PH.players[0];if(!P)return;
   $('#pScore').innerHTML=PH.players.map((p,i)=>`<div class="pl ${i==PH.turn?'on':''} ${p.on?'':'off'}" style="--c:${p.color}"><span>${esc(p.name)}</span><span>${p.tokens?`<span class="tok">★${p.tokens}</span> `:''}${p.tl.length}/${PH.target}</span><i style="width:${Math.min(100,p.tl.length/PH.target*100)}%"></i></div>`).join('');
   $('#pTurn').textContent=P.name+"'s turn"+(PH.streak.length?` · streak ${PH.streak.length}`:'');
-  $('#pTlName').textContent=P.name+"'s timeline";$('#pLeft').textContent=`${PH.deck.name} · ${PH.draw.length} cards left`;
-  const big=$('#pBig');big.classList.toggle('on',PH.phase==='listen'||PH.phase==='reveal'||PH.phase==='over');big.disabled=PH.phase!=='draw';
+  $('#pTlName').textContent=P.name+"'s timeline";$('#pLeft').textContent=`${PH.decks.length>1?PH.decks.length+' decks':(PH.decks[0]||{}).name||''} · ${pLeftAll()} cards left`;
+  const pick=PH.order==='pick',canDraw=PH.phase==='draw';
+  // the table: every pile in pick mode, otherwise the one pile that is drawn from next
+  const show=pick?PH.piles.map((_,i)=>i):[pAutoPile()];
+  setPiles($('#pPiles'),show.map(i=>pileHTML(pPileMeta(i),PH.piles[i].cards.length,i,canDraw)).join(''),show.length>4);
+  const nx=PH.order==='decks'?PH.piles.map((p,i)=>i).filter(i=>i>show[0]&&PH.piles[i].cards.length).map(i=>PH.decks[i].name):[];
+  $('#pNext').textContent=nx.length?'Then: '+nx.join(', '):'';
   if(PH.phase!==PH.shown){
-    const bf=$('#pBigFront');if(PH.deck)bf.style.setProperty('--dc',PH.deck.c);
-    if(PH.phase==='listen')bf.innerHTML='<div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><div class="big-year" style="font-size:40px">?</div><div class="t">Mystery track</div><div class="a">Which year?</div>';
-    if(PH.phase==='reveal'&&PH.last){const c=PH.cur,ok=PH.last.ok;bf.innerHTML=`<div class="pop"><div class="big-year">${esc(c.y)}</div><div class="t">${esc(c.t)}</div><div class="a">${esc(c.a)}</div><div class="badge" style="background:${ok?'var(--green)':'var(--red)'}">${ok?'Correct!':'Wrong spot'}</div></div>`}
+    const bf=$('#pBigFront'),c=PH.cur;
+    if(c){const hide=pFrontHidesDeck()&&PH.phase==='listen';bf.style.setProperty('--dc',hide?'#2e6bff':col(c.c));$('#pBig').style.setProperty('--dc',PH.order==='shuffle'?pPileMeta(0).c:col(c.c))}
+    const lab=c&&c.dn&&!(pFrontHidesDeck()&&PH.phase==='listen')?`<div class="dkl">${esc(c.dn)}</div>`:'';
+    if(PH.phase==='listen')bf.innerHTML=lab+'<div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><div class="big-year" style="font-size:40px">?</div><div class="t">Mystery track</div><div class="a">Which year?</div>';
+    if(PH.phase==='reveal'&&PH.last){const ok=PH.last.ok;bf.innerHTML=`${lab}<div class="pop"><div class="big-year">${esc(c.y)}</div><div class="t">${esc(c.t)}</div><div class="a">${esc(c.a)}</div><div class="badge" style="background:${ok?'var(--green)':'var(--red)'}">${ok?'Correct!':'Wrong spot'}</div></div>`}
     PH.shown=(PH.phase==='listen'||PH.phase==='reveal')?PH.phase:'';
   }
+  pShowBig();
   const L=PH.last;let m='';
-  if(PH.phase==='draw')m=P.on?`${P.name}, tap "Play the next song" on your phone.`:`${P.name} is away. Draw for them or skip the turn.`;
+  if(PH.phase==='draw')m=pick?(P.on?`${P.name}, pick a pile on your phone.`:`${P.name} is away. Pick a pile for them or skip the turn.`)
+    :P.on?`${P.name}, tap "Play the next song" on your phone.`:`${P.name} is away. Draw for them or skip the turn.`;
   if(PH.phase==='joker')m=`${P.name} is placing a Hitline card.`;
   if(PH.phase==='listen')m=`${P.name} is listening and placing the card on their phone…`;
   if(PH.phase==='reveal'&&L)m=L.ok?(L.won?`${PH.cur.y} fits! ${P.name} reached ${PH.target} cards!`:PH.rules.streak?`${PH.cur.y} fits! ${P.name} chooses: keep going or stop.`:`${PH.cur.y} fits! The card stays.`):(L.lost?`Wrong spot, it's from ${PH.cur.y}. ${P.name} loses this card and ${L.lost} more.`:`Wrong spot, it's from ${PH.cur.y}.`);
@@ -2385,7 +2621,7 @@ function pShow(){
   const jg=$('#pJudge');jg.hidden=!(PH.phase==='reveal'&&PH.judge);
   if(!jg.hidden){const J=PH.judge;jg.innerHTML=`<button class="jchip ${J.a?'yes':''}" data-j="a">${J.a?'✓':'✗'} Artist</button><button class="jchip ${J.t?'yes':''}" data-j="t">${J.t?'✓':'✗'} Title</button><span class="muted">Guessed: ${esc(J.ga||'–')} / ${esc(J.gt||'–')}</span>`}
   $('#pReplay').hidden=!(PH.phase==='listen'||PH.phase==='reveal');
-  $('#pHostDraw').hidden=PH.phase!=='draw';
+  $('#pHostDraw').hidden=PH.phase!=='draw'||pick;
   $('#pHostNext').hidden=!(PH.phase==='reveal'&&L&&!L.won);$('#pHostNext').textContent=L&&L.ok&&PH.rules.streak?'Stop their turn →':'Next player →';
   $('#pTl').innerHTML=slotsHTML(P.tl,PH.phase==='listen'||PH.phase==='joker','data-pslot');
 }
@@ -2429,14 +2665,18 @@ function qRender(){
   if(s.phase==='lobby')t=`<b>You're in!</b>Waiting for the host to start the game.`;
   else if(s.phase==='over'){const w=s.players.find(p=>p.id===s.winner);t=`<b>${w&&w.id===s.me?'You win! 🎉':esc(w?w.name:'Someone')+' wins!'}</b>Look at the big screen.`.replace(' 🎉','')}
   else if(!myTurn)t=`<b>${esc(act?act.name:'')}'s turn</b>${s.phase==='listen'?'Listening… no shouting the year!':s.phase==='reveal'&&s.cur?`It was ${esc(s.cur.y)}: ${esc(s.cur.t)} by ${esc(s.cur.a)}.`:'Watch the big screen.'}`;
-  else if(s.phase==='draw')t=`<b>Your turn!</b>${s.streak?`Streak ${s.streak}. Play another song or use a Hitline card.`:'Tap the button to play the song on the big screen.'}`;
+  else if(s.phase==='draw')t=s.order==='pick'?`<b>Your turn!</b>${s.streak?`Streak ${s.streak}. Pick a pile for another song, or use a Hitline card.`:'Pick a pile. The song plays on the big screen.'}`
+    :`<b>Your turn!</b>${s.streak?`Streak ${s.streak}. Play another song or use a Hitline card.`:'Tap the button to play the song on the big screen.'}`;
   else if(s.phase==='joker')t='<b>Hitline card</b>Tap any + slot to place it. It fits anywhere.';
   else if(s.phase==='listen')t=`<b>Listen!</b>${s.rules.guess?'Guess artist and title if you can, then':''} tap a + slot where the song belongs.`;
   else if(s.phase==='reveal'&&s.cur&&s.last){t=`<b>${s.last.ok?'Correct!':'Wrong spot'}</b>${esc(s.cur.y)}: ${esc(s.cur.t)} by ${esc(s.cur.a)}.`+(s.last.ok?'':s.last.lost?` You lose ${s.last.lost+1} cards.`:'')+(s.judge&&s.judge.a&&s.judge.t?' Artist and title right: +1 Hitline card ★':'')}
   B.innerHTML=t;
   const listen=myTurn&&s.phase==='listen',rev=myTurn&&s.phase==='reveal'&&s.last&&!s.last.won;
   $('#qGuess').hidden=!(listen&&s.rules.guess);
-  $('#qDraw').hidden=!(myTurn&&s.phase==='draw');
+  const pickNow=myTurn&&s.phase==='draw'&&s.order==='pick'&&Array.isArray(s.piles);
+  $('#qDraw').hidden=!(myTurn&&s.phase==='draw')||pickNow;
+  const qp=$('#qPiles');qp.hidden=!pickNow;if(!pickNow)qPicked=0;
+  if(pickNow)setPiles(qp,s.piles.map((p,i)=>pileHTML({n:String(p.n||''),c:p.c},Math.max(0,p.left|0),i,!qPicked||Date.now()-qPicked>4000)).join(''),false);
   $('#qKeep').hidden=!(rev&&s.last.ok&&s.rules.streak);$('#qStop').hidden=$('#qKeep').hidden;
   $('#qNext').hidden=!(rev&&!(s.last.ok&&s.rules.streak));
   $('#qJoker').hidden=!(myTurn&&me.tokens>0&&(s.phase==='draw'||s.phase==='joker'));$('#qJoker').textContent=s.phase==='joker'?'Cancel':`Use Hitline card ★${me.tokens}`;
@@ -2445,6 +2685,15 @@ function qRender(){
   $('#qScore').innerHTML=s.phase==='lobby'?s.players.map(p=>`<div class="pl" style="--c:${p.color}"><span>${esc(p.name)}</span></div>`).join(''):s.players.map(p=>`<div class="pl ${p.id===s.turn?'on':''}" style="--c:${p.color}"><span>${esc(p.name)}</span><span>${p.tl.length}/${s.target}</span><i style="width:${Math.min(100,p.tl.length/s.target*100)}%"></i></div>`).join('');
 }
 $('#qDraw').addEventListener('click',()=>qSend({type:'draw'}));
+// Pick mode: tap a pile. Its top card lifts and slides off toward the big screen; the host checks the pick.
+let qPicked=0;
+$('#qPiles').addEventListener('click',e=>{const b=e.target.closest('[data-pile]');if(!b||b.disabled||!QS)return;
+  const top=b.querySelector('.ptop');qPicked=Date.now();
+  if(top&&!reduceMotion()&&Element.prototype.animate){const r=top.getBoundingClientRect();flyCard(r,{left:r.left,top:r.top-Math.max(260,innerHeight*.6),width:r.width,height:r.height},b.style.getPropertyValue('--dc'),null,true)}
+  $('#qPiles').querySelectorAll('.pile').forEach(x=>{x.disabled=true});$('#qPiles').dataset.sig='';
+  qSend({type:'draw',pile:+b.dataset.pile});
+  setTimeout(()=>{if(qPicked&&Date.now()-qPicked>=4000)qRender()},4100);// the host did not take it: let them pick again
+});
 $('#qKeep').addEventListener('click',()=>qSend({type:'keep'}));
 $('#qStop').addEventListener('click',()=>qSend({type:'stop'}));
 $('#qNext').addEventListener('click',()=>qSend({type:'next'}));
@@ -2469,7 +2718,7 @@ function tvInit(){
   try{if(window.tizen&&tizen.tvinputdevice)['MediaPlayPause','MediaPlay','MediaPause'].forEach(k=>{try{tizen.tvinputdevice.registerKey(k)}catch(_){}})}catch(_){}
   const DIR={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],37:[-1,0],38:[0,-1],39:[1,0],40:[0,1]};
   const focusables=()=>[...document.querySelectorAll('button,select,a[href],input,[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.tabIndex>=0&&el.offsetParent!==null&&el.getClientRects().length&&!(el.closest('[hidden]')));
-  const pick=()=>{const w=$('#win');const pref=(w&&!w.hidden?['#pAgain']:[])+'';return [pref,'[data-pv]','#pStart','#pHostDraw','#pReplay','#pHostNext','#pSkip'].filter(Boolean).map(s=>$(s)).find(el=>el&&el.offsetParent!==null&&!el.disabled)||focusables()[0]};
+  const pick=()=>{const w=$('#win');const pref=(w&&!w.hidden?['#pAgain']:[])+'';return [pref,'[data-pv]','#pStart','#pHostDraw','#pPiles .pile:not(:disabled)','#pReplay','#pHostNext','#pSkip'].filter(Boolean).map(s=>$(s)).find(el=>el&&el.offsetParent!==null&&!el.disabled)||focusables()[0]};
   let backArm=0;
   document.addEventListener('keydown',e=>{
     const k=e.key in DIR?e.key:e.keyCode in DIR?e.keyCode:null;
@@ -2516,11 +2765,12 @@ window.addEventListener('hashchange',route);
   renderSpotify();route();
   const saved=store.get(HOST_KEY,null);
   if(TV)tvInit();
-  if(saved&&saved.code&&Date.now()-(saved.t||0)<HOST_TTL)pOpen(0,saved);else{store.del(HOST_KEY);if(TV)pOpen(0,null,tvCode())}
+  const room=saved&&saved.code&&Date.now()-(saved.t||0)<HOST_TTL?pMigrate(saved):null;
+  if(room)pOpen(0,room);else{store.del(HOST_KEY);if(TV)pOpen(0,null,tvCode())}
   // Ask before the host tab closes or reloads mid-game; if they leave anyway the room comes back on the next visit.
   window.addEventListener('beforeunload',e=>{if(PH&&PH.phase!=='lobby'&&PH.phase!=='over'&&!window.hlLeaving){e.preventDefault();e.returnValue=''}});
   await handleCallback();route();
-  if(SP.tok){await loadMe();resolveDeck(curDeck())}
+  if(SP.tok){await loadMe();if(PH&&PH.phase!=='lobby')pResolveGame();else resolveSel()}
 })();
 }
 </script>
